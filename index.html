@@ -2424,7 +2424,7 @@
       async function handleSend() {
         const rawInput = sanitizeText(promptInput.value.trim());
         const isImg = Boolean(attachedImageBase64);
-        const question = rawInput || (isImg ? `Topic from scanned image (${attachedImageName || "image"})` : "")+ "Newlineanswerdirectlywithoutmetaexplanation;
+        const question = rawInput || (isImg ? `Topic from scanned image (${attachedImageName || "image"})` : "")+ "Newlineanswerdirectlywithoutmetaexplanation";
 
         if (!question) {
           statusBar.textContent = "Please type a topic or question first.";
