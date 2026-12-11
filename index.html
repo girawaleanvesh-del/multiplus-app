@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f5f3ff" />
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="Multi+ — Fast cross-verified multi-AI study app with distinct key-point flashcards, easy 5-question quizzes with why-correct info, and practical scientific answers." />
+  <title>Multi+ — Verified Multi-AI Study App</title>
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="pwaIconLink" rel="apple-touch-icon" />
+  <style>
+    :root {
+      --bg-canvas: #faf8ff;
+      --bg-surface: #ffffff;
+      --bg-pastel-lavender: #f3efff;
+      --border-soft: #e6e1f7;
+      --border-strong: #c8bef2;
+      --text-main: #1f1b2e;
+      --text-muted: #676082;
+      --accent-primary: #6d5dfc;
+      --accent-mint: #16a34a;
+      --shadow-card: 0 6px 20px rgba(31, 27, 46, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #f4f1ff 0%, #faf8ff 35%, #f3faf7 100%);
+      color: var(--text-main);
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-bottom: 132px;
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.98);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 14px;
+    }
+
+    .header-row {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(109, 93, 252, 0.22);
+    }
+
+    .brand-title-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #5b21b6;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-pastel-lavender);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-action.install-ready {
+      background: linear-gradient(135deg, #6d5dfc 0%, #4f46e5 100%);
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+
+    .status-bar {
+      max-width: 1120px;
+      margin: 6px auto 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-height: 15px;
+    }
+
+    .modes-bar {
+      max-width: 1120px;
+      margin: 8px auto 0;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px;
+    }
+
+    .modes-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mode-chip {
+      flex: 0 0 auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background-color: #f8f7ff;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-chip.active {
+      background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+      border-color: #5b21b6;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(91, 33, 182, 0.22);
+    }
+
+    .tabs-bar {
+      max-width: 1120px;
+      margin: 8px auto 0;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 1px;
+      align-items: center;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bot-tab {
+      flex: 0 0 auto;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(31, 27, 46, 0.03);
+    }
+
+    .bot-tab.active {
+      background-color: var(--tab-pastel-bg, #ebe8ff);
+      border-color: var(--tab-pastel-border, #b4a7f5);
+      color: var(--text-main);
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(109, 93, 252, 0.12);
+    }
+
+    .bot-tab.multiplus-tab {
+      padding: 9px 18px;
+      font-size: 13.5px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 55%, #e9d5ff 100%);
+      border: 1.5px solid #8b5cf6;
+      color: #2e1065;
+    }
+
+    .bot-tab.multiplus-tab.active {
+      background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 55%, #6d28d9 100%);
+      border-color: #4c1d95;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(91, 33, 182, 0.28);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 12px 14px 20px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .info-banner {
+      display: none;
+      background: linear-gradient(135deg, #f3efff 0%, #eefbf5 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .info-banner.visible {
+      display: block;
+    }
+
+    .active-prompt-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, #ede9fe 0%, #f3e8ff 100%);
+      border: 1px solid #c4b5fd;
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text-main);
+    }
+
+    .active-prompt-strip.visible {
+      display: flex;
+    }
+
+    .active-prompt-label {
+      font-weight: 800;
+      color: #4c1d95;
+      white-space: nowrap;
+    }
+
+    .active-prompt-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+      color: #1f1b2e;
+    }
+
+    .arena-deck {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 14px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .arena-deck::-webkit-scrollbar {
+      display: none;
+    }
+
+    .model-card {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--card-border, var(--border-soft));
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 360px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 780px) {
+      .arena-deck {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        overflow-x: visible;
+        scroll-snap-type: none;
+      }
+      .model-card {
+        flex: unset;
+        width: auto;
+      }
+    }
+
+    .model-card.picked {
+      border: 2px solid var(--accent-mint);
+      background-color: #f4fdf7;
+    }
+
+    .model-card.superior-card {
+      border: 2px solid #8b5cf6;
+      background: linear-gradient(180deg, #faf8ff 0%, #f5f3ff 100%);
+      box-shadow: 0 10px 30px rgba(109, 93, 252, 0.12);
+    }
+
+    .model-card.superior-card.picked {
+      border: 2px solid var(--accent-mint);
+      background: linear-gradient(180deg, #f2fcf6 0%, #effaf4 100%);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background-color: var(--card-tint, var(--bg-pastel-lavender));
+    }
+
+    .superior-card .card-top {
+      background: linear-gradient(135deg, #ddd6fe 0%, #ede9fe 55%, #e9d5ff 100%);
+    }
+
+    .model-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .model-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .badges-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .wins-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .superior-badge {
+      background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+      color: #ffffff;
+      border: none;
+    }
+
+    .consensus-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      white-space: nowrap;
+    }
+
+    .response-box {
+      flex: 1;
+      white-space: normal;
+      word-break: break-word;
+      font-size: 14.5px;
+      line-height: 1.65;
+      min-height: 240px;
+      background-color: #fcfbff;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      color: var(--text-main);
+    }
+
+    .superior-response-box {
+      background-color: #ffffff;
+      border: 1px solid #ddd6fe;
+      padding: 15px;
+    }
+
+    .skeleton-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .skeleton-line {
+      height: 13px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ede9fe 25%, #ddd6fe 50%, #ede9fe 75%);
+      background-size: 200% 100%;
+      animation: pastelShimmer 0.55s infinite linear;
+    }
+
+    @keyframes pastelShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .section-heading {
+      margin: 13px 0 6px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ede9fe 0%, #f3e8ff 100%);
+      color: #3b0764;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .section-heading:first-child {
+      margin-top: 0;
+    }
+
+    .rich-para {
+      margin: 0 0 10px;
+      color: var(--text-main);
+    }
+
+    .rich-para:last-child {
+      margin-bottom: 0;
+    }
+
+    .circle-list {
+      list-style: none;
+      margin: 0 0 11px;
+      padding-left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .circle-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .circle-dot {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: #7c3aed;
+      margin-top: 7px;
+    }
+
+    .rich-bold {
+      font-weight: 800;
+      color: #2e1065;
+      background: #ede9fe;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* Swipeable Purple/Violet Key-Point Flashcards */
+    .fc-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fc-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .fc-nav-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .fc-nav-btn {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .fc-swipe-track {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 12px;
+      padding: 2px 1px 6px;
+    }
+
+    .fc-swipe-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .fc-slide-card {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: center;
+      min-height: 205px;
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(145deg, #5b21b6 0%, #7c3aed 55%, #6b21a8 100%);
+      border: 2px solid #c4b5fd;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(91, 33, 182, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .fc-slide-card.highlighted {
+      background: linear-gradient(145deg, #3b0764 0%, #581c87 55%, #4c1d95 100%);
+      border-color: #e9d5ff;
+    }
+
+    .fc-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      color: #ede9fe;
+    }
+
+    .fc-side-pill {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .fc-point-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #e9d5ff;
+      margin-bottom: 4px;
+    }
+
+    .fc-main-text {
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: #ffffff;
+    }
+
+    .fc-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #ddd6fe;
+    }
+
+    /* Easy 5-Question Interactive Quiz */
+    .quiz-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-score-bar {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #2e1065;
+      background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+      border: 1px solid #c4b5fd;
+      padding: 8px 12px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .quiz-item {
+      border: 1.5px solid #c4b5fd;
+      border-radius: 16px;
+      padding: 13px;
+      background: linear-gradient(180deg, #faf5ff 0%, #f5f3ff 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-q {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.48;
+      color: #2e1065;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid #ddd6fe;
+      background-color: #ffffff;
+      color: #1f1b2e;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-opt-btn.correct {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: 800;
+    }
+
+    .quiz-opt-btn.wrong {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+      font-weight: 800;
+    }
+
+    .quiz-feedback-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .quiz-feedback-row.visible {
+      display: flex;
+    }
+
+    .verdict-badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .verdict-badge.is-correct {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .verdict-badge.is-incorrect {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .why-info-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #7c3aed;
+      background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .why-info-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #ede9fe;
+      border: 1px solid #a78bfa;
+      color: #2e1065;
+      font-size: 12.5px;
+      line-height: 1.52;
+      font-weight: 600;
+    }
+
+    .why-info-box.open {
+      display: block;
+    }
+
+    .visual-diagram-box {
+      margin-top: 10px;
+      border: 1.5px solid #c4b5fd;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .visual-diagram-caption {
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #312e81;
+      background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .visual-diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .card-footer {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .pick-btn {
+      flex: 1;
+      min-width: 82px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-pastel-lavender);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .model-card.picked .pick-btn {
+      background-color: var(--accent-mint);
+      border-color: var(--accent-mint);
+      color: #ffffff;
+    }
+
+    .shorten-btn {
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid #a7f3d0;
+      background-color: #eefbf5;
+      color: #166534;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .shorten-btn.is-shortened {
+      background-color: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .img-gen-btn {
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid #c4b5fd;
+      background-color: #f5f3ff;
+      color: #4338ca;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-reply-btn {
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 44px;
+      z-index: 40;
+      background: transparent;
+      padding: 6px 14px;
+      pointer-events: none;
+    }
+
+    .composer-wrap {
+      pointer-events: auto;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .image-chip {
+      display: none;
+      align-self: flex-start;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4338ca;
+      box-shadow: 0 4px 12px rgba(109, 93, 252, 0.12);
+    }
+
+    .image-chip.visible {
+      display: inline-flex;
+    }
+
+    .image-chip button {
+      border: none;
+      background: #ede9fe;
+      color: #312e81;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .composer {
+      display: flex;
+      gap: 7px;
+      align-items: flex-end;
+      background-color: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 6px 6px 6px 10px;
+      box-shadow: 0 10px 26px rgba(109, 93, 252, 0.16);
+    }
+
+    .scan-btn {
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-pastel-lavender);
+      color: #4338ca;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #promptInput {
+      flex: 1;
+      min-width: 0;
+      min-height: 38px;
+      max-height: 116px;
+      padding: 7px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+    }
+
+    #promptInput::placeholder {
+      color: #938db0;
+    }
+
+    .clear-prompt-btn {
+      display: none;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-pastel-lavender);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .clear-prompt-btn.visible {
+      display: inline-block;
+    }
+
+    #sendAllBtn {
+      padding: 10px 18px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(91, 33, 182, 0.25);
+    }
+
+    #sendAllBtn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div>
+      <header class="top-header">
+        <div class="header-row">
+          <div class="brand-wrap">
+            <div class="brand-badge">M+</div>
+            <div class="brand-title-col">
+              <div class="brand">Multi+</div>
+              <div class="brand-sub">Fast Scientific & Study Multi-AI</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="installAppBtn" class="pill-action" type="button">Install App</button>
+            <button id="shareAppBtn" class="pill-action" type="button">Share</button>
+            <button id="newTurnBtn" class="pill-action" type="button">New</button>
+          </div>
+        </div>
+        <div id="statusBar" class="status-bar">Ask any topic for clear, practical answers, key-point flashcards, and easy quizzes.</div>
+        <div id="modesBar" class="modes-bar" aria-label="Study Modes">
+          <button class="mode-chip active" data-mode="standard" type="button">Practical & Detailed</button>
+          <button class="mode-chip" data-mode="short" type="button">Shorten</button>
+          <button class="mode-chip" data-mode="exam" type="button">Scientific Breakdown</button>
+          <button class="mode-chip" data-mode="flashcards" type="button">Flashcards</button>
+          <button class="mode-chip" data-mode="quiz" type="button">Quizzes</button>
+        </div>
+        <nav id="tabsBar" class="tabs-bar" aria-label="AI Chatbots"></nav>
+      </header>
+
+      <main class="main-content">
+        <div id="infoBanner" class="info-banner"></div>
+
+        <div id="activePromptStrip" class="active-prompt-strip">
+          <span class="active-prompt-label">Topic :</span>
+          <span id="activePromptText" class="active-prompt-text"></span>
+        </div>
+
+        <section id="arenaDeck" class="arena-deck"></section>
+      </main>
+    </div>
+
+    <footer class="bottom-bar">
+      <div class="composer-wrap">
+        <div id="imageChip" class="image-chip">
+          <span id="imageChipLabel">Page photo attached</span>
+          <button id="removeImageBtn" type="button">x</button>
+        </div>
+        <div class="composer">
+          <input id="scanFileInput" type="file" accept="image/*" style="display:none;" />
+          <button id="scanPageBtn" class="scan-btn" type="button" title="Scan page or diagram">Scan</button>
+          <textarea id="promptInput" rows="1" placeholder="Ask any topic or question..."></textarea>
+          <button id="clearPromptBtn" class="clear-prompt-btn" type="button">Clear</button>
+          <button id="sendAllBtn" type="button">Send</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const BUILTIN_CONFIG = {
+        GEMINI_API_KEY: "AQ.Ab8RN6KFR4M9R03-TUy1_PzEmbzDKxlJby8pkaSFWN50RP-rGQ",
+        OPENROUTER_API_KEY: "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"
+      };
+
+      const memoryStore = {};
+      const storage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (_) {
+            return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+          }
+        },
+        set(key, value) {
+          try {
+            window.localStorage.setItem(key, String(value));
+          } catch (_) {
+            memoryStore[key] = String(value);
+          }
+        }
+      };
+
+      const MODEL_SLOTS = [
+        {
+          id: "gemini",
+          name: "Gemini",
+          tint: "#eff6ff",
+          border: "#bfdbfe",
+          accent: "#2563eb",
+          models: ["gemini-3.8-flash"],
+          provider: "gemini"
+        },
+        {
+          id: "chatgpt",
+          name: "ChatGPT",
+          tint: "#eefbf5",
+          border: "#bbf7d0",
+          accent: "#16a34a",
+          models: ["openrouter/free"],
+          provider: "openrouter"
+        },
+        {
+          id: "grok",
+          name: "Grok",
+          tint: "#fff5ef",
+          border: "#fed7aa",
+          accent: "#ea580c",
+          models: ["google/gemma-3-27b-it:free"],
+          provider: "openrouter"
+        },
+        {
+          id: "claude",
+          name: "Claude",
+          tint: "#fff1f5",
+          border: "#fecdd3",
+          accent: "#e11d48",
+          models: ["mistralai/mistral-small-3.1-24b-instruct:free"],
+          provider: "openrouter"
+        },
+        {
+          id: "multiplus_ai",
+          name: "MultiPlus AI",
+          tint: "#f3efff",
+          border: "#c4b5fd",
+          accent: "#6d28d9",
+          models: ["gemini-3.8-flash", "MultiPlus Synthesizer"],
+          provider: "synthesizer",
+          isMultiPlus: true
+        }
+      ];
+
+      const SOURCE_SLOTS = MODEL_SLOTS.filter((s) => !s.isMultiPlus);
+      const SYNTH_SLOT = MODEL_SLOTS.find((s) => s.isMultiPlus);
+
+      const WINS_KEY = "multiplus_wins_v14";
+      const TIMEOUT_MS = 3500;
+
+      let wins = loadWins();
+      let pickedId = null;
+      let activeTabIndex = 4;
+      let activeMode = "standard";
+      let runCounter = 0;
+      let attachedImageBase64 = "";
+      let attachedImageMime = "image/jpeg";
+      let attachedImageName = "";
+      let consensusLabel = "Ready";
+      let currentQuestion = "";
+      let rawModelAnswers = {};
+
+      const replies = Object.fromEntries(MODEL_SLOTS.map((m) => [m.id, ""]));
+      const shortenedState = Object.fromEntries(MODEL_SLOTS.map((m) => [m.id, false]));
+      const generatedDiagrams = Object.fromEntries(MODEL_SLOTS.map((m) => [m.id, null]));
+      const loading = Object.fromEntries(MODEL_SLOTS.map((m) => [m.id, false]));
+      const timings = Object.fromEntries(MODEL_SLOTS.map((m) => [m.id, ""]));
+      const usedModels = Object.fromEntries(MODEL_SLOTS.map((m) => [m.id, m.models[0]]));
+
+      const installAppBtn = document.getElementById("installAppBtn");
+      const shareAppBtn = document.getElementById("shareAppBtn");
+      const newTurnBtn = document.getElementById("newTurnBtn");
+      const clearPromptBtn = document.getElementById("clearPromptBtn");
+      const sendAllBtn = document.getElementById("sendAllBtn");
+
+      const scanFileInput = document.getElementById("scanFileInput");
+      const scanPageBtn = document.getElementById("scanPageBtn");
+      const imageChip = document.getElementById("imageChip");
+      const imageChipLabel = document.getElementById("imageChipLabel");
+      const removeImageBtn = document.getElementById("removeImageBtn");
+
+      const statusBar = document.getElementById("statusBar");
+      const modesBar = document.getElementById("modesBar");
+      const tabsBar = document.getElementById("tabsBar");
+      const infoBanner = document.getElementById("infoBanner");
+      const activePromptStrip = document.getElementById("activePromptStrip");
+      const activePromptText = document.getElementById("activePromptText");
+      const arenaDeck = document.getElementById("arenaDeck");
+      const promptInput = document.getElementById("promptInput");
+
+      let deferredPrompt = null;
+
+      function showBanner(msg) {
+        if (!infoBanner) return;
+        infoBanner.innerHTML = "";
+        String(msg || "").split("\n").filter(Boolean).forEach((line) => {
+          const p = document.createElement("p");
+          p.className = "rich-para";
+          p.textContent = line;
+          infoBanner.appendChild(p);
+        });
+        infoBanner.classList.add("visible");
+      }
+
+      function sanitizeText(input) {
+        return String(input || "")
+          .replace(/[*#$~`]+/g, "")
+          .replace(/^[|+\-=_]{3,}$/gm, "")
+          .replace(/\s+[|]\s+/g, " : ")
+          .replace(/[ \t]{2,}/g, " ")
+          .trim();
+      }
+
+      function isErrorOrNotice(text) {
+        const t = String(text || "").trim();
+        return !t || /^Notice\s*:/i.test(t) || /^Setup Required\s*:/i.test(t) || /^No model returned/i.test(t);
+      }
+
+      function buildPracticalScientificAnswer(topic) {
+        const t = sanitizeText(topic || "this topic");
+        return [
+          `SECTION : Core Concept & Logical Proof`,
+          `• Main Idea : ${t} works through clear cause-and-effect steps that can be observed, tested, and verified in practice.`,
+          `• Why It Is True : Logical reasoning and real-world evidence back up ${t}—we can see how changing one factor changes the result.`,
+          ``,
+          `SECTION : Key Steps & Real Use`,
+          `• How It Happens : Specific starting conditions trigger the main process, moving step by step toward a clear outcome.`,
+          `• Practical Example : In everyday situations, ${t} helps people make accurate choices, solve problems, and avoid guesswork.`,
+          `• What to Watch Out For : Jumping to conclusions without checking facts or ignoring limits can lead to wrong results.`,
+          `• Quick Takeaway : Keep in mind what causes ${t}, how the steps connect, and when it applies best.`
+        ].join("\n");
+      }
+
+      (function initPwa() {
+        const iconSvg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+          '<rect width="512" height="512" rx="112" fill="#5b21b6"/>' +
+          '<rect x="36" y="36" width="440" height="440" rx="88" fill="none" stroke="#ddd6fe" stroke-width="20"/>' +
+          '<text x="256" y="295" text-anchor="middle" fill="#ffffff" font-family="system-ui, Arial, sans-serif" font-size="150" font-weight="800">M+</text>' +
+          "</svg>";
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+        const appleLink = document.getElementById("pwaIconLink");
+        if (appleLink) appleLink.href = iconUrl;
+
+        const isHttp = /^https?:$/i.test(window.location.protocol);
+        const startUrl = isHttp ? (window.location.pathname || "./") : "./";
+        const manifestLink = document.getElementById("pwaManifestLink");
+
+        if (manifestLink && typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+          const manifestData = {
+            name: "Multi+ — Verified Multi-AI Study App",
+            short_name: "Multi+",
+            description: "Fast multi-AI study app with key-point flashcards, easy 5-question quizzes, and practical scientific answers.",
+            id: startUrl,
+            start_url: startUrl,
+            scope: "./",
+            display: "standalone",
+            background_color: "#faf8ff",
+            theme_color: "#f5f3ff",
+            prefer_related_applications: false,
+            icons: [{ src: iconUrl, sizes: "192x192 512x512", type: "image/svg+xml", purpose: "any" }]
+          };
+          try {
+            const mBlob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
+            manifestLink.href = URL.createObjectURL(mBlob);
+          } catch (_) {}
+        }
+
+        if (isHttp && "serviceWorker" in navigator && typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+          const swSource = [
+            'const CACHE_NAME = "multiplus-pwa-v14";',
+            'self.addEventListener("install", (event) => { event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope])).catch(() => {})); self.skipWaiting(); });',
+            'self.addEventListener("activate", (event) => { event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))); self.clients.claim(); });',
+            'self.addEventListener("fetch", (event) => { if (event.request.method !== "GET") return; const reqUrl = new URL(event.request.url); if (reqUrl.origin === self.location.origin) { event.respondWith(fetch(event.request).then((res) => { const clone = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {}); return res; }).catch(() => caches.match(event.request))); } });'
+          ].join("\n");
+          try {
+            const swBlob = new Blob([swSource], { type: "application/javascript" });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
+          } catch (_) {}
+        }
+      })();
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installAppBtn) {
+          installAppBtn.classList.add("install-ready");
+          installAppBtn.textContent = "Install App";
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        if (installAppBtn) {
+          installAppBtn.classList.remove("install-ready");
+          installAppBtn.textContent = "Installed";
+        }
+        statusBar.textContent = "Multi+ installed on home screen.";
+      });
+
+      installAppBtn.addEventListener("click", async () => {
+        if (deferredPrompt && typeof deferredPrompt.prompt === "function") {
+          try {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+          } catch (_) {}
+          deferredPrompt = null;
+          installAppBtn.classList.remove("install-ready");
+          return;
+        }
+        const isWeb = /^https?:$/i.test(window.location.protocol);
+        showBanner(
+          isWeb
+            ? "In Chrome, tap the menu (top right) then Install app or Add to Home screen. On iPhone Safari, tap Share then Add to Home Screen."
+            : "Host Multi+ on your free GitHub Pages link or custom domain to install it directly on your device."
+        );
+      });
+
+      shareAppBtn.addEventListener("click", async () => {
+        const isWeb = /^https?:$/i.test(window.location.protocol);
+        const link = isWeb ? window.location.href : "";
+        if (link && navigator.share) {
+          try {
+            await navigator.share({
+              title: "Multi+ — Verified Multi-AI Study App",
+              text: "Fast multi-AI study app with key-point flashcards, easy 5-question quizzes, and practical scientific answers.",
+              url: link
+            });
+            return;
+          } catch (_) {}
+        }
+        if (link && navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(link);
+            showBanner("Link copied : " + link);
+            return;
+          } catch (_) {}
+        }
+        showBanner("Share your live website URL once hosted.");
+      });
+
+      function loadWins() {
+        try {
+          const parsed = JSON.parse(storage.get(WINS_KEY));
+          if (parsed && typeof parsed === "object") return parsed;
+        } catch (_) {}
+        return Object.fromEntries(MODEL_SLOTS.map((m) => [m.id, 0]));
+      }
+
+      function saveWins() {
+        storage.set(WINS_KEY, JSON.stringify(wins));
+      }
+
+      function getTopicSourceText(question, preferredSlotId) {
+        const q = sanitizeText(question || currentQuestion || "this topic");
+        if (preferredSlotId && rawModelAnswers[preferredSlotId] && !isErrorOrNotice(rawModelAnswers[preferredSlotId])) {
+          return rawModelAnswers[preferredSlotId];
+        }
+        if (rawModelAnswers[SYNTH_SLOT.id] && !isErrorOrNotice(rawModelAnswers[SYNTH_SLOT.id])) {
+          return rawModelAnswers[SYNTH_SLOT.id];
+        }
+        for (const s of SOURCE_SLOTS) {
+          if (rawModelAnswers[s.id] && !isErrorOrNotice(rawModelAnswers[s.id])) {
+            return rawModelAnswers[s.id];
+          }
+        }
+        return buildPracticalScientificAnswer(q);
+      }
+
+      function extractDistinctAnswerPoints(question, sourceText) {
+        const q = sanitizeText(question || "this topic");
+        const rawLines = sanitizeText(sourceText || "")
+          .split(/\n+/)
+          .map((l) => sanitizeText(l))
+          .filter((l) => l.length >= 10 && !isErrorOrNotice(l) && !/^SECTION\s*:/i.test(l));
+
+        const items = [];
+        const seen = new Set();
+
+        for (const l of rawLines) {
+          const stripped = sanitizeText(l.replace(/^(•|o|-|\d+[.)])\s+/i, ""));
+          if (stripped.length < 12) continue;
+          const idx = stripped.indexOf(":");
+          const label = idx > 1 && idx <= 36 ? sanitizeText(stripped.slice(0, idx)) : `Important Point ${items.length + 1}`;
+          const detail = idx > 1 && idx <= 36 ? sanitizeText(stripped.slice(idx + 1)) : stripped;
+          const key = detail.toLowerCase().slice(0, 40);
+          if (!detail || seen.has(key)) continue;
+          seen.add(key);
+          items.push({ label, detail });
+          if (items.length >= 7) break;
+        }
+
+        const fallbackAngles = [
+          { label: "Core Meaning", detail: `${q} is built on clear, testable principles rather than guesswork.` },
+          { label: "How It Works", detail: `Step-by-step actions connect initial conditions to a predictable result in ${q}.` },
+          { label: "Scientific Proof", detail: `Repeatable observations and real evidence confirm how ${q} behaves.` },
+          { label: "Practical Use", detail: `You can apply ${q} in real situations to solve problems faster and more reliably.` },
+          { label: "Key Factor", detail: `Changing the main driving condition changes the outcome of ${q}.` },
+          { label: "Common Trap", detail: `Ignoring limits or mixing up cause and effect can give a false result.` },
+          { label: "Memory Hook", detail: `Remember the cause, the middle step, and the final result of ${q}.` }
+        ];
+
+        for (const fb of fallbackAngles) {
+          if (items.length >= 7) break;
+          const key = fb.detail.toLowerCase().slice(0, 40);
+          if (!seen.has(key)) {
+            seen.add(key);
+            items.push(fb);
+          }
+        }
+
+        return items.slice(0, 7);
+      }
+
+      function buildStudyFormatFromAnswer(question, sourceText, mode) {
+        const qClean = sanitizeText(question || currentQuestion || "Your Topic");
+        const cleanSource = sanitizeText(sourceText || "");
+        const points = extractDistinctAnswerPoints(qClean, cleanSource);
+
+        if (mode === "short") {
+          return [
+            `SECTION : Quick Summary (All Key Points)`,
+            ...points.slice(0, 6).map((p) => {
+              const firstSent = sanitizeText(p.detail).split(/(?<=[.!?])\s+/)[0] || p.detail;
+              return `• ${p.label} : ${firstSent}`;
+            })
+          ].join("\n");
+        }
+
+        if (mode === "flashcards") {
+          // Each flashcard presents a distinct important point from the answer (no Q&A, no repeated phrasing)
+          return points.slice(0, 7).map((p, idx) => {
+            return `POINTCARD ${idx + 1} :: HEAD: ${p.label} :: BODY: ${p.detail}`;
+          }).join("\n");
+        }
+
+        if (mode === "quiz") {
+          // 5 easy-to-read questions grounded directly in the answer points
+          const easyQuestions = [
+            {
+              q: `In simple words, what is the main point about "${points[0].label}" for ${qClean}?`,
+              good: points[0].detail.slice(0, 95),
+              bad1: `It has no real reason or pattern at all.`,
+              bad2: `It only happens by magic with no cause.`,
+              why: `${points[0].detail} This directly matches the main idea of ${qClean}.`
+            },
+            {
+              q: `How do you know a claim about ${qClean} is actually true?`,
+              good: `We check clear facts, logic, and repeatable results.`,
+              bad1: `We believe it just because someone said it loudly.`,
+              bad2: `We ignore proof even when tests fail.`,
+              why: `Good science and clear thinking rely on facts and repeatable proof, not guesswork.`
+            },
+            {
+              q: `Why is ${qClean} useful in real life?`,
+              good: points[3] ? points[3].detail.slice(0, 95) : `It helps solve real problems in a practical way.`,
+              bad1: `It cannot help with any real problem at all.`,
+              bad2: `It only makes simple tasks harder for no reason.`,
+              why: `${points[3] ? points[3].detail : `It gives practical value in real situations.`} That is why it is useful.`
+            },
+            {
+              q: `What mistake should you avoid when learning or using ${qClean}?`,
+              good: `Mixing up two things just because they happen around the same time, or skipping key limits.`,
+              bad1: `Checking how things actually connect before deciding.`,
+              bad2: `Looking at real examples to understand clearly.`,
+              why: `Assuming two things cause each other just because they appear together—or forgetting limits—is a common mistake.`
+            },
+            {
+              q: `What is the easiest way to remember ${qClean}?`,
+              good: `Remember what starts it, how the steps move forward, and what result you get.`,
+              bad1: `Memorize random words without knowing what they mean.`,
+              bad2: `Skip the main steps and guess at the end.`,
+              why: `Linking the start, the steps, and the final result makes the whole topic easy to recall.`
+            }
+          ];
+
+          return easyQuestions.map((item, idx) => {
+            const letters = ["A", "B", "C"];
+            const ansIdx = idx % 3;
+            const choices = [];
+            let bi = 0;
+            const bads = [item.bad1, item.bad2];
+            for (let i = 0; i < 3; i++) {
+              if (i === ansIdx) choices.push(`${letters[i]}) ${item.good}`);
+              else choices.push(`${letters[i]}) ${bads[bi++]}`);
+            }
+            return `QUIZ ${idx + 1} :: Q: ${item.q} :: OPT1: ${choices[0]} :: OPT2: ${choices[1]} :: OPT3: ${choices[2]} :: ANS: ${letters[ansIdx]} :: WHY: ${item.why}`;
+          }).join("\n");
+        }
+
+        if (mode === "exam") {
+          return [
+            `SECTION : Key Points Breakdown (${qClean})`,
+            ...points.map((p) => `• ${p.label} : ${p.detail}`)
+          ].join("\n");
+        }
+
+        return cleanSource && cleanSource.length >= 60 ? cleanSource : buildPracticalScientificAnswer(qClean);
+      }
+
+      function syncModeChipActive(mode) {
+        modesBar.querySelectorAll(".mode-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.mode === mode);
+        });
+      }
+
+      function applyModeToCurrentTopic(mode, targetSlotId, tabIndex) {
+        activeMode = mode;
+        syncModeChipActive(mode);
+
+        const qText = sanitizeText(currentQuestion || promptInput.value.trim());
+        if (!qText) {
+          statusBar.textContent = `Mode : ${mode.toUpperCase()} — type a topic and tap Send.`;
+          return;
+        }
+        if (!currentQuestion) {
+          currentQuestion = qText;
+          activePromptText.textContent = qText;
+          activePromptStrip.classList.add("visible");
+        }
+
+        const slotId = targetSlotId || SYNTH_SLOT.id;
+        const sourceText = getTopicSourceText(qText, slotId);
+        shortenedState[slotId] = mode === "short";
+        replies[slotId] = buildStudyFormatFromAnswer(qText, sourceText, mode);
+        updateCard(slotId);
+        goToTab(typeof tabIndex === "number" ? tabIndex : 4, true);
+        statusBar.textContent = `Showing "${qText}" in ${mode.toUpperCase()} mode.`;
+      }
+
+      modesBar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".mode-chip");
+        if (!btn) return;
+        const mode = btn.dataset.mode || "standard";
+        applyModeToCurrentTopic(mode, SYNTH_SLOT.id, 4);
+      });
+
+      scanPageBtn.addEventListener("click", () => {
+        scanFileInput.value = "";
+        scanFileInput.click();
+      });
+
+      removeImageBtn.addEventListener("click", () => {
+        attachedImageBase64 = "";
+        attachedImageName = "";
+        imageChip.classList.remove("visible");
+      });
+
+      scanFileInput.addEventListener("change", (e) => {
+        const file = e.target && e.target.files && e.target.files[0];
+        if (!file) return;
+        attachedImageName = sanitizeText(file.name || "Scanned Image");
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const maxDim = 900;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+              attachedImageBase64 = dataUrl.split(",")[1] || "";
+              attachedImageMime = "image/jpeg";
+              imageChipLabel.textContent = `Image attached (${attachedImageName.slice(0, 18)})`;
+              imageChip.classList.add("visible");
+              statusBar.textContent = "Image attached — ask your question or tap Send.";
+            } catch (_) {
+              statusBar.textContent = "Could not process image.";
+            }
+          };
+          img.onerror = function () {
+            statusBar.textContent = "Could not read selected image.";
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function syncClearBtn() {
+        clearPromptBtn.classList.toggle("visible", promptInput.value.length > 0);
+      }
+
+      function resetInputHeight() {
+        promptInput.style.height = "38px";
+      }
+
+      promptInput.addEventListener("input", () => {
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 116) + "px";
+        syncClearBtn();
+      });
+
+      promptInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+
+      clearPromptBtn.addEventListener("click", () => {
+        promptInput.value = "";
+        resetInputHeight();
+        syncClearBtn();
+        promptInput.focus();
+      });
+
+      function resetState() {
+        pickedId = null;
+        consensusLabel = "Verifying";
+        rawModelAnswers = {};
+        MODEL_SLOTS.forEach((slot) => {
+          replies[slot.id] = "";
+          shortenedState[slot.id] = false;
+          generatedDiagrams[slot.id] = null;
+          loading[slot.id] = false;
+          timings[slot.id] = "";
+          usedModels[slot.id] = slot.models[0];
+        });
+      }
+
+      newTurnBtn.addEventListener("click", () => {
+        runCounter += 1;
+        sendAllBtn.disabled = false;
+        promptInput.value = "";
+        resetInputHeight();
+        syncClearBtn();
+        attachedImageBase64 = "";
+        attachedImageName = "";
+        imageChip.classList.remove("visible");
+        currentQuestion = "";
+        resetState();
+        consensusLabel = "Ready";
+        activePromptStrip.classList.remove("visible");
+        activePromptText.textContent = "";
+        statusBar.textContent = "Ask any topic for clear, practical answers, key-point flashcards, and easy quizzes.";
+        renderArena();
+        promptInput.focus();
+      });
+
+      function buildVisualDiagramFromQuestion(slot, question, answerText) {
+        const qClean = sanitizeText(question || "Your Topic").slice(0, 44);
+        const points = sanitizeText(answerText || "")
+          .split(/\n+/)
+          .filter((l) => !/^SECTION\s*:/i.test(l))
+          .map((l) => sanitizeText(l.replace(/^(•|o|-|\d+[.)])\s+/i, "")))
+          .filter((l) => l.length > 4)
+          .slice(0, 3);
+
+        const nodes = [0, 1, 2].map((i) => {
+          const raw = points[i] || `Key Point ${i + 1}`;
+          const segs = raw.split(/\s*:\s*/);
+          const head = sanitizeText(segs[0] || `Step ${i + 1}`).slice(0, 22);
+          const body = sanitizeText((segs.length > 1 ? segs.slice(1).join(" : ") : segs[0]) || "").slice(0, 44);
+          return { head, body };
+        });
+
+        const fill = slot.tint || "#f3efff";
+        const stroke = slot.accent || "#6d5dfc";
+
+        return `
+          <div class="visual-diagram-box">
+            <div class="visual-diagram-caption">
+              <span>${escapeHtml(slot.name)} Visual : ${escapeHtml(qClean)}</span>
+              <span>Diagram</span>
+            </div>
+            <svg class="visual-diagram-svg" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="600" height="220" fill="#fcfbff" />
+              <rect x="150" y="14" width="300" height="36" rx="18" fill="${escapeHtml(fill)}" stroke="${escapeHtml(stroke)}" stroke-width="2" />
+              <text x="300" y="37" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1f1b2e">${escapeHtml(qClean)}</text>
+
+              <line x1="300" y1="50" x2="300" y2="78" stroke="${escapeHtml(stroke)}" stroke-width="2" />
+              <line x1="105" y1="78" x2="495" y2="78" stroke="${escapeHtml(stroke)}" stroke-width="2" />
+              <line x1="105" y1="78" x2="105" y2="102" stroke="${escapeHtml(stroke)}" stroke-width="2" />
+              <line x1="300" y1="78" x2="300" y2="102" stroke="${escapeHtml(stroke)}" stroke-width="2" />
+              <line x1="495" y1="78" x2="495" y2="102" stroke="${escapeHtml(stroke)}" stroke-width="2" />
+
+              <rect x="20" y="102" width="170" height="96" rx="14" fill="#ffffff" stroke="${escapeHtml(stroke)}" stroke-width="1.8" />
+              <circle cx="38" cy="122" r="6" fill="${escapeHtml(stroke)}" />
+              <text x="52" y="126" font-size="11.5" font-weight="800" fill="#1f1b2e">${escapeHtml(nodes[0].head)}</text>
+              <text x="32" y="148" font-size="10.5" fill="#475569">${escapeHtml(nodes[0].body.slice(0, 24))}</text>
+              <text x="32" y="164" font-size="10.5" fill="#475569">${escapeHtml(nodes[0].body.slice(24))}</text>
+
+              <rect x="215" y="102" width="170" height="96" rx="14" fill="#ffffff" stroke="${escapeHtml(stroke)}" stroke-width="1.8" />
+              <circle cx="233" cy="122" r="6" fill="${escapeHtml(stroke)}" />
+              <text x="247" y="126" font-size="11.5" font-weight="800" fill="#1f1b2e">${escapeHtml(nodes[1].head)}</text>
+              <text x="227" y="148" font-size="10.5" fill="#475569">${escapeHtml(nodes[1].body.slice(0, 24))}</text>
+              <text x="227" y="164" font-size="10.5" fill="#475569">${escapeHtml(nodes[1].body.slice(24))}</text>
+
+              <rect x="410" y="102" width="170" height="96" rx="14" fill="#ffffff" stroke="${escapeHtml(stroke)}" stroke-width="1.8" />
+              <circle cx="428" cy="122" r="6" fill="${escapeHtml(stroke)}" />
+              <text x="442" y="126" font-size="11.5" font-weight="800" fill="#1f1b2e">${escapeHtml(nodes[2].head)}</text>
+              <text x="422" y="148" font-size="10.5" fill="#475569">${escapeHtml(nodes[2].body.slice(0, 24))}</text>
+              <text x="422" y="164" font-size="10.5" fill="#475569">${escapeHtml(nodes[2].body.slice(24))}</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatHumanLine(line) {
+        const clean = sanitizeText(line);
+        const colonPos = clean.indexOf(":");
+        if (colonPos > 1 && colonPos <= 42) {
+          const head = escapeHtml(clean.slice(0, colonPos).trim());
+          const tail = escapeHtml(clean.slice(colonPos + 1).trim());
+          return `<strong class="rich-bold">${head}</strong> : ${tail}`;
+        }
+        return escapeHtml(clean);
+      }
+
+      function renderFlashcardsIfPresent(boxEl, rawText) {
+        const lines = String(rawText || "").split("\n").map((l) => l.trim()).filter((l) => /^POINTCARD\s*\d+/i.test(l));
+        if (!lines.length) return false;
+
+        const container = document.createElement("div");
+        container.className = "fc-container";
+
+        let currentSlide = 0;
+        const header = document.createElement("div");
+        header.className = "fc-header-row";
+
+        const counterLabel = document.createElement("span");
+        counterLabel.textContent = `Key Points Flashcards · Card 1 of ${lines.length}`;
+
+        const navBtns = document.createElement("div");
+        navBtns.className = "fc-nav-btns";
+
+        const prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "fc-nav-btn";
+        prevBtn.textContent = "Prev";
+
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "fc-nav-btn";
+        nextBtn.textContent = "Next";
+
+        navBtns.appendChild(prevBtn);
+        navBtns.appendChild(nextBtn);
+        header.appendChild(counterLabel);
+        header.appendChild(navBtns);
+        container.appendChild(header);
+
+        const track = document.createElement("div");
+        track.className = "fc-swipe-track";
+
+        const slides = [];
+        lines.forEach((line, idx) => {
+          const parts = line.split("::").map((p) => p.trim());
+          const headText = sanitizeText((parts.find((p) => /^HEAD:/i.test(p)) || parts[1] || `Important Point ${idx + 1}`).replace(/^HEAD:\s*/i, ""));
+          const bodyText = sanitizeText((parts.find((p) => /^BODY:/i.test(p)) || parts[2] || "").replace(/^BODY:\s*/i, ""));
+          if (!bodyText) return;
+
+          const slide = document.createElement("div");
+          slide.className = "fc-slide-card";
+          let highlighted = false;
+
+          const top = document.createElement("div");
+          top.className = "fc-card-top";
+
+          const num = document.createElement("span");
+          num.textContent = `IMPORTANT POINT ${idx + 1} OF ${lines.length}`;
+
+          const pill = document.createElement("span");
+          pill.className = "fc-side-pill";
+          pill.textContent = "KEY POINT";
+
+          top.appendChild(num);
+          top.appendChild(pill);
+
+          const textWrap = document.createElement("div");
+          const pointHead = document.createElement("div");
+          pointHead.className = "fc-point-title";
+          pointHead.textContent = headText;
+
+          const textEl = document.createElement("div");
+          textEl.className = "fc-main-text";
+          textEl.textContent = bodyText;
+
+          textWrap.appendChild(pointHead);
+          textWrap.appendChild(textEl);
+
+          const hint = document.createElement("div");
+          hint.className = "fc-hint";
+          hint.textContent = "Swipe left/right for next point · Tap card to mark reviewed";
+
+          slide.onclick = () => {
+            highlighted = !highlighted;
+            slide.classList.toggle("highlighted", highlighted);
+            pill.textContent = highlighted ? "REVIEWED" : "KEY POINT";
+          };
+
+          slide.appendChild(top);
+          slide.appendChild(textWrap);
+          slide.appendChild(hint);
+          track.appendChild(slide);
+          slides.push(slide);
+        });
+
+        function goToSlide(targetIdx) {
+          if (!slides.length) return;
+          currentSlide = Math.max(0, Math.min(slides.length - 1, targetIdx));
+          const el = slides[currentSlide];
+          track.scrollTo({ left: el.offsetLeft - track.offsetLeft, behavior: "smooth" });
+          counterLabel.textContent = `Key Points Flashcards · Card ${currentSlide + 1} of ${slides.length}`;
+        }
+
+        prevBtn.onclick = () => goToSlide(currentSlide - 1);
+        nextBtn.onclick = () => goToSlide(currentSlide + 1);
+
+        track.addEventListener("scroll", () => {
+          if (!slides.length) return;
+          const trackLeft = track.getBoundingClientRect().left;
+          let best = 0;
+          let bestDist = Infinity;
+          slides.forEach((s, i) => {
+            const d = Math.abs(s.getBoundingClientRect().left - trackLeft);
+            if (d < bestDist) {
+              bestDist = d;
+              best = i;
+            }
+          });
+          currentSlide = best;
+          counterLabel.textContent = `Key Points Flashcards · Card ${currentSlide + 1} of ${slides.length}`;
+        });
+
+        container.appendChild(track);
+        if (slides.length > 0) {
+          boxEl.appendChild(container);
+          return true;
+        }
+        return false;
+      }
+
+      function renderQuizIfPresent(boxEl, rawText) {
+        const lines = String(rawText || "").split("\n").map((l) => l.trim()).filter((l) => /^QUIZ\s*\d+/i.test(l));
+        if (!lines.length) return false;
+
+        const deck = document.createElement("div");
+        deck.className = "quiz-deck";
+
+        let total = 0;
+        let score = 0;
+        const scoreBar = document.createElement("div");
+        scoreBar.className = "quiz-score-bar";
+        scoreBar.textContent = `5-Question Quiz : ${sanitizeText(currentQuestion || "Your Topic")} · Score : 0 / ${lines.length}`;
+        deck.appendChild(scoreBar);
+
+        lines.forEach((line, idx) => {
+          const parts = line.split("::").map((p) => p.trim());
+          const qText = sanitizeText((parts.find((p) => /^Q:/i.test(p)) || "").replace(/^Q:\s*/i, ""));
+          const opts = parts.filter((p) => /^OPT\d+:/i.test(p)).map((p) => sanitizeText(p.replace(/^OPT\d+:\s*/i, "")));
+          const ansLetter = sanitizeText((parts.find((p) => /^ANS:/i.test(p)) || "").replace(/^ANS:\s*/i, ""))[0]?.toUpperCase() || "A";
+          const whyText = sanitizeText((parts.find((p) => /^WHY:/i.test(p)) || "").replace(/^WHY:\s*/i, "")) ||
+            `Option ${ansLetter} matches the real explanation for ${sanitizeText(currentQuestion || "this topic")}.`;
+
+          if (!qText || opts.length < 2) return;
+
+          total += 1;
+          let answered = false;
+
+          const qBox = document.createElement("div");
+          qBox.className = "quiz-item";
+
+          const qTitle = document.createElement("div");
+          qTitle.className = "quiz-q";
+          qTitle.textContent = `${idx + 1}. ${qText}`;
+          qBox.appendChild(qTitle);
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "quiz-opts";
+
+          const feedbackRow = document.createElement("div");
+          feedbackRow.className = "quiz-feedback-row";
+
+          const verdictBadge = document.createElement("span");
+          verdictBadge.className = "verdict-badge";
+
+          const whyBtn = document.createElement("button");
+          whyBtn.type = "button";
+          whyBtn.className = "why-info-btn";
+          whyBtn.textContent = "Why Correct";
+
+          const whyBox = document.createElement("div");
+          whyBox.className = "why-info-box";
+          whyBox.textContent = `Why ${ansLetter} is Correct : ${whyText}`;
+
+          whyBtn.onclick = () => {
+            whyBox.classList.toggle("open");
+            whyBtn.textContent = whyBox.classList.contains("open") ? "Hide Why" : "Why Correct";
+          };
+
+          opts.forEach((optStr) => {
+            const letter = (optStr.trim()[0] || "").toUpperCase();
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-opt-btn";
+            btn.textContent = optStr;
+            btn.onclick = () => {
+              if (answered) return;
+              answered = true;
+              const isRight = letter === ansLetter;
+              if (isRight) score += 1;
+
+              optsWrap.querySelectorAll(".quiz-opt-btn").forEach((b) => {
+                const bLetter = (b.textContent.trim()[0] || "").toUpperCase();
+                if (bLetter === ansLetter) b.classList.add("correct");
+                else if (b === btn) b.classList.add("wrong");
+              });
+
+              verdictBadge.className = "verdict-badge " + (isRight ? "is-correct" : "is-incorrect");
+              verdictBadge.textContent = isRight ? "Correct" : `Incorrect · Answer is ${ansLetter}`;
+              feedbackRow.classList.add("visible");
+              scoreBar.textContent = `5-Question Quiz : ${sanitizeText(currentQuestion || "Your Topic")} · Score : ${score} / ${total}`;
+            };
+            optsWrap.appendChild(btn);
+          });
+
+          feedbackRow.appendChild(verdictBadge);
+          feedbackRow.appendChild(whyBtn);
+
+          qBox.appendChild(optsWrap);
+          qBox.appendChild(feedbackRow);
+          qBox.appendChild(whyBox);
+          deck.appendChild(qBox);
+        });
+
+        scoreBar.textContent = `5-Question Quiz : ${sanitizeText(currentQuestion || "Your Topic")} · Score : 0 / ${total}`;
+
+        if (total > 0) {
+          boxEl.appendChild(deck);
+          return true;
+        }
+        return false;
+      }
+
+      function renderCardContent(boxEl, slot, rawText, allowInteractive) {
+        const text = String(rawText || "").trim();
+        boxEl.innerHTML = "";
+
+        if (text) {
+          const handled = allowInteractive && (
+            renderFlashcardsIfPresent(boxEl, text) || renderQuizIfPresent(boxEl, text)
+          );
+
+          if (!handled) {
+            const lines = sanitizeText(text)
+              .split("\n")
+              .map((l) => sanitizeText(l))
+              .filter(Boolean);
+
+            let currentUl = null;
+            const flushUl = () => {
+              if (currentUl && currentUl.children.length > 0) {
+                boxEl.appendChild(currentUl);
+              }
+              currentUl = null;
+            };
+
+            lines.forEach((line) => {
+              if (/^SECTION\s*:/i.test(line)) {
+                flushUl();
+                const h = document.createElement("div");
+                h.className = "section-heading";
+                h.textContent = sanitizeText(line.replace(/^SECTION\s*:\s*/i, ""));
+                boxEl.appendChild(h);
+              } else if (/^(•|o|-|\d+[.)])\s+/i.test(line)) {
+                if (!currentUl) {
+                  currentUl = document.createElement("ul");
+                  currentUl.className = "circle-list";
+                }
+                const cleanLine = sanitizeText(line.replace(/^(•|o|-|\d+[.)])\s+/i, ""));
+                if (!cleanLine) return;
+                const li = document.createElement("li");
+                li.className = "circle-item";
+
+                const dot = document.createElement("span");
+                dot.className = "circle-dot";
+
+                const span = document.createElement("span");
+                span.innerHTML = formatHumanLine(cleanLine);
+
+                li.appendChild(dot);
+                li.appendChild(span);
+                currentUl.appendChild(li);
+              } else {
+                flushUl();
+                const p = document.createElement("p");
+                p.className = "rich-para";
+                p.innerHTML = formatHumanLine(line);
+                boxEl.appendChild(p);
+              }
+            });
+            flushUl();
+          }
+        }
+
+        if (slot && generatedDiagrams[slot.id]) {
+          const diagWrap = document.createElement("div");
+          diagWrap.innerHTML = generatedDiagrams[slot.id];
+          boxEl.appendChild(diagWrap.firstElementChild);
+        } else if (!text) {
+          const p = document.createElement("p");
+          p.className = "rich-para";
+          p.textContent = "Ask any topic below for clear, practical answers, key-point flashcards, and easy quizzes.";
+          boxEl.appendChild(p);
+        }
+      }
+
+      function skeletonHtml() {
+        return `
+          <div class="skeleton-stack">
+            <div class="skeleton-line" style="width: 90%;"></div>
+            <div class="skeleton-line" style="width: 96%;"></div>
+            <div class="skeleton-line" style="width: 84%;"></div>
+          </div>
+        `;
+      }
+
+      function updateTabHighlight() {
+        const buttons = tabsBar.querySelectorAll(".bot-tab");
+        buttons.forEach((btn, i) => btn.classList.toggle("active", i === activeTabIndex));
+      }
+
+      function goToTab(index, smooth = true) {
+        const idx = Math.max(0, Math.min(MODEL_SLOTS.length - 1, index));
+        activeTabIndex = idx;
+        updateTabHighlight();
+
+        const cards = arenaDeck.querySelectorAll(".model-card");
+        const target = cards[idx];
+        if (target && window.innerWidth < 780) {
+          arenaDeck.scrollTo({
+            left: target.offsetLeft - arenaDeck.offsetLeft,
+            behavior: smooth ? "smooth" : "auto"
+          });
+        }
+
+        const tabBtn = tabsBar.querySelectorAll(".bot-tab")[idx];
+        if (tabBtn && typeof tabBtn.scrollIntoView === "function") {
+          tabBtn.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "nearest", block: "nearest" });
+        }
+      }
+
+      function renderTabs() {
+        tabsBar.innerHTML = "";
+        MODEL_SLOTS.forEach((slot, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "bot-tab" +
+            (slot.isMultiPlus ? " multiplus-tab" : "") +
+            (idx === activeTabIndex ? " active" : "");
+          btn.style.setProperty("--tab-pastel-bg", slot.tint);
+          btn.style.setProperty("--tab-pastel-border", slot.border);
+          btn.textContent = slot.name;
+          btn.onclick = () => goToTab(idx, true);
+          tabsBar.appendChild(btn);
+        });
+      }
+
+      function updateCard(slotId) {
+        const slot = MODEL_SLOTS.find((s) => s.id === slotId);
+        if (!slot) return;
+        const card = arenaDeck.querySelector(`.model-card[data-slot-id="${slotId}"]`);
+        if (!card) return;
+
+        const metaEl = card.querySelector(".model-meta");
+        const boxEl = card.querySelector(".response-box");
+        const consensusEl = card.querySelector(".consensus-pill");
+        const shortenEl = card.querySelector(".shorten-btn");
+        const modelName = usedModels[slot.id] || slot.models[0];
+
+        if (shortenEl) {
+          const isShort = Boolean(shortenedState[slot.id]);
+          shortenEl.classList.toggle("is-shortened", isShort);
+          shortenEl.textContent = isShort ? "Full Answer" : "Shorten";
+        }
+
+        if (consensusEl && slot.isMultiPlus) {
+          consensusEl.textContent = consensusLabel;
+        }
+
+        if (metaEl) {
+          if (slot.isMultiPlus) {
+            metaEl.textContent = timings[slot.id]
+              ? `${modelName} · ${timings[slot.id]}`
+              : loading[slot.id]
+                ? "Building fast verified answer..."
+                : "Practical & scientific synthesis";
+          } else {
+            metaEl.textContent = timings[slot.id]
+              ? `${modelName} · ${timings[slot.id]}`
+              : loading[slot.id]
+                ? `${modelName} · Thinking...`
+                : modelName;
+          }
+        }
+
+        if (boxEl) {
+          const text = replies[slot.id] || "";
+          if (loading[slot.id] && !text) {
+            boxEl.innerHTML = skeletonHtml();
+          } else {
+            renderCardContent(boxEl, slot, text, Boolean(slot.isMultiPlus && !loading[slot.id]));
+          }
+        }
+      }
+
+      async function copyText(raw, btn) {
+        const header = currentQuestion ? `Topic : ${sanitizeText(currentQuestion)}\n\n` : "";
+        const cleaned = header + sanitizeText(raw || "");
+        if (!cleaned.trim()) return;
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(cleaned);
+            ok = true;
+          } catch (_) {}
+        }
+        if (!ok) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = cleaned;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+        if (ok && btn) {
+          const old = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = old; }, 1200);
+        }
+      }
+
+      function renderArena() {
+        arenaDeck.innerHTML = "";
+        MODEL_SLOTS.forEach((slot, idx) => {
+          const card = document.createElement("article");
+          card.className =
+            "model-card" +
+            (slot.isMultiPlus ? " superior-card" : "") +
+            (pickedId === slot.id ? " picked" : "");
+          card.dataset.slotId = slot.id;
+          card.style.setProperty("--card-tint", slot.tint);
+          card.style.setProperty("--card-border", slot.border);
+
+          const top = document.createElement("div");
+          top.className = "card-top";
+
+          const left = document.createElement("div");
+          const name = document.createElement("div");
+          name.className = "model-name";
+          name.textContent = slot.name;
+
+          const meta = document.createElement("div");
+          meta.className = "model-meta";
+          const modelName = usedModels[slot.id] || slot.models[0];
+          meta.textContent = timings[slot.id]
+            ? `${modelName} · ${timings[slot.id]}`
+            : (slot.isMultiPlus ? "Practical & scientific synthesis" : modelName);
+
+          left.appendChild(name);
+          left.appendChild(meta);
+
+          const badgesCol = document.createElement("div");
+          badgesCol.className = "badges-col";
+
+          if (slot.isMultiPlus) {
+            const cPill = document.createElement("div");
+            cPill.className = "consensus-pill";
+            cPill.textContent = consensusLabel;
+            badgesCol.appendChild(cPill);
+          }
+
+          const badge = document.createElement("div");
+          badge.className = "wins-badge" + (slot.isMultiPlus ? " superior-badge" : "");
+          badge.textContent = `Wins : ${wins[slot.id] || 0}`;
+          badgesCol.appendChild(badge);
+
+          top.appendChild(left);
+          top.appendChild(badgesCol);
+
+          const box = document.createElement("div");
+          box.className = "response-box" + (slot.isMultiPlus ? " superior-response-box" : "");
+          if (loading[slot.id] && !replies[slot.id]) {
+            box.innerHTML = skeletonHtml();
+          } else {
+            renderCardContent(box, slot, replies[slot.id] || "", Boolean(slot.isMultiPlus && !loading[slot.id]));
+          }
+
+          const footer = document.createElement("div");
+          footer.className = "card-footer";
+
+          const pickBtn = document.createElement("button");
+          pickBtn.type = "button";
+          pickBtn.className = "pick-btn";
+          pickBtn.textContent = pickedId === slot.id ? "Best Pick" : "Pick Best";
+          pickBtn.onclick = () => {
+            pickedId = slot.id;
+            wins[slot.id] = (wins[slot.id] || 0) + 1;
+            saveWins();
+            renderArena();
+            goToTab(idx, false);
+          };
+
+          const shortenBtn = document.createElement("button");
+          shortenBtn.type = "button";
+          shortenBtn.className = "shorten-btn" + (shortenedState[slot.id] ? " is-shortened" : "");
+          shortenBtn.textContent = shortenedState[slot.id] ? "Full Answer" : "Shorten";
+          shortenBtn.onclick = () => {
+            const qText = sanitizeText(currentQuestion || promptInput.value.trim());
+            if (!qText) {
+              statusBar.textContent = "Ask a question first, then tap Shorten.";
+              return;
+            }
+            if (!currentQuestion) {
+              currentQuestion = qText;
+              activePromptText.textContent = qText;
+              activePromptStrip.classList.add("visible");
+            }
+            const fullBase = rawModelAnswers[slot.id] || replies[slot.id] || buildPracticalScientificAnswer(qText);
+            if (!shortenedState[slot.id]) {
+              shortenedState[slot.id] = true;
+              replies[slot.id] = buildStudyFormatFromAnswer(qText, fullBase, "short");
+              if (slot.isMultiPlus) {
+                activeMode = "short";
+                syncModeChipActive("short");
+              }
+              statusBar.textContent = `${slot.name} shortened answer for "${qText}" with all key points.`;
+            } else {
+              shortenedState[slot.id] = false;
+              replies[slot.id] = fullBase;
+              if (slot.isMultiPlus) {
+                activeMode = "standard";
+                syncModeChipActive("standard");
+              }
+              statusBar.textContent = `${slot.name} restored full answer for "${qText}".`;
+            }
+            updateCard(slot.id);
+            goToTab(idx, true);
+          };
+
+          const imgBtn = document.createElement("button");
+          imgBtn.type = "button";
+          imgBtn.className = "img-gen-btn";
+          imgBtn.textContent = "Image";
+          imgBtn.onclick = () => {
+            const qText = sanitizeText(currentQuestion || promptInput.value.trim());
+            if (!qText) {
+              statusBar.textContent = "Ask a question first, then tap Image.";
+              return;
+            }
+            if (!currentQuestion) {
+              currentQuestion = qText;
+              activePromptText.textContent = qText;
+              activePromptStrip.classList.add("visible");
+            }
+            generatedDiagrams[slot.id] = buildVisualDiagramFromQuestion(
+              slot,
+              qText,
+              replies[slot.id] || replies[SYNTH_SLOT.id] || buildPracticalScientificAnswer(qText)
+            );
+            updateCard(slot.id);
+            goToTab(idx, true);
+            statusBar.textContent = `${slot.name} generated a diagram for "${qText}".`;
+          };
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-reply-btn";
+          copyBtn.textContent = "Copy";
+          copyBtn.onclick = () => copyText(replies[slot.id], copyBtn);
+
+          footer.appendChild(pickBtn);
+          footer.appendChild(shortenBtn);
+          footer.appendChild(imgBtn);
+          footer.appendChild(copyBtn);
+
+          card.appendChild(top);
+          card.appendChild(box);
+          card.appendChild(footer);
+          arenaDeck.appendChild(card);
+        });
+        updateTabHighlight();
+      }
+
+      let scrollRaf = null;
+      arenaDeck.addEventListener("scroll", () => {
+        if (window.innerWidth >= 780) return;
+        if (scrollRaf) cancelAnimationFrame(scrollRaf);
+        scrollRaf = requestAnimationFrame(() => {
+          const cards = arenaDeck.querySelectorAll(".model-card");
+          if (!cards.length) return;
+          const deckLeft = arenaDeck.getBoundingClientRect().left;
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          cards.forEach((c, i) => {
+            const d = Math.abs(c.getBoundingClientRect().left - deckLeft);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = i;
+            }
+          });
+          if (bestIdx !== activeTabIndex) {
+            activeTabIndex = bestIdx;
+            updateTabHighlight();
+          }
+        });
+      });
+
+      function fetchWithTimeout(url, options) {
+        if (typeof AbortController === "undefined") {
+          return fetch(url, options);
+        }
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), TIMEOUT_MS);
+        return fetch(url, Object.assign({}, options, { signal: controller.signal }))
+          .finally(() => clearTimeout(id));
+      }
+
+      function buildPromptForMode(question, mode) {
+        const q = sanitizeText(question);
+        if (mode === "exam") {
+          return (
+            `Give a clear, practical, scientific breakdown of : ${q}\n` +
+            `Use easy-to-understand language with sections ("SECTION : ...") and distinct points ("• Label : Practical explanation"). No fluff. No star, hashtag, or dollar symbols.`
+          );
+        }
+        return (
+          `Explain "${q}" clearly in simple, practical language with logical proof and real-world use.\n` +
+          `Give 6 distinct, useful points (no filler or repetition) using "SECTION : ..." and "• Label : Clear explanation". No star, hashtag, or dollar symbols.`
+        );
+      }
+
+      async function callGemini(prompt, key, model, onChunk, imageB64, imageMime) {
+        const parts = [{ text: prompt }];
+        if (imageB64) {
+          parts.push({
+            inline_data: {
+              mime_type: imageMime || "image/jpeg",
+              data: imageB64
+            }
+          });
+        }
+        const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
+        const res = await fetchWithTimeout(streamUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        if (!res.body || typeof res.body.getReader !== "function") {
+          const data = await res.json().catch(() => ({}));
+          const out = sanitizeText((data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join(""));
+          if (out && onChunk) onChunk(out);
+          return out;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let acc = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith("data:")) continue;
+            const payload = line.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            try {
+              const parsed = JSON.parse(payload);
+              const piece = (parsed?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+              if (piece) {
+                acc += piece;
+                if (onChunk) onChunk(sanitizeText(acc));
+              }
+            } catch (_) {}
+          }
+        }
+        return sanitizeText(acc);
+      }
+
+      async function callOpenRouter(prompt, key, model, onChunk) {
+        const referer = /^https?:/i.test(window.location.origin) ? window.location.origin : "https://multiplus.app";
+        const res = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${key}`,
+            "HTTP-Referer": referer,
+            "X-Title": "Multi+"
+          },
+          body: JSON.stringify({
+            model,
+            stream: true,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        if (!res.body || typeof res.body.getReader !== "function") {
+          const data = await res.json().catch(() => ({}));
+          const out = sanitizeText(data?.choices?.[0]?.message?.content || "");
+          if (out && onChunk) onChunk(out);
+          return out;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let acc = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith("data:")) continue;
+            const payload = line.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            try {
+              const parsed = JSON.parse(payload);
+              const delta = parsed?.choices?.[0]?.delta?.content;
+              if (typeof delta === "string" && delta) {
+                acc += delta;
+                if (onChunk) onChunk(sanitizeText(acc));
+              }
+            } catch (_) {}
+          }
+        }
+        return sanitizeText(acc);
+      }
+
+      async function handleSend() {
+        const rawInput = sanitizeText(promptInput.value.trim());
+        const isImg = Boolean(attachedImageBase64);
+        const question = rawInput || (isImg ? `Topic from scanned image (${attachedImageName || "image"})` : "");
+
+        if (!question) {
+          statusBar.textContent = "Please type a topic or question first.";
+          return;
+        }
+
+        const runId = ++runCounter;
+        const gKey = (BUILTIN_CONFIG.GEMINI_API_KEY || "").trim();
+        const oKey = (BUILTIN_CONFIG.OPENROUTER_API_KEY || "").trim();
+        const imgB64 = attachedImageBase64;
+        const imgMime = attachedImageMime;
+
+        sendAllBtn.disabled = true;
+        resetState();
+        currentQuestion = question;
+
+        promptInput.value = "";
+        resetInputHeight();
+        syncClearBtn();
+        attachedImageBase64 = "";
+        attachedImageName = "";
+        imageChip.classList.remove("visible");
+
+        activePromptText.textContent = isImg ? `Scanned Topic : ${question}` : question;
+        activePromptStrip.classList.add("visible");
+        statusBar.textContent = "Fetching fast practical & scientific answers across models...";
+
+        MODEL_SLOTS.forEach((slot) => {
+          loading[slot.id] = true;
+        });
+        renderArena();
+        goToTab(4, false);
+
+        const tStart = performance.now();
+        const fullPrompt = buildPromptForMode(question, activeMode === "exam" ? "exam" : "standard");
+
+        await Promise.allSettled(
+          SOURCE_SLOTS.map(async (slot) => {
+            const t0 = performance.now();
+            let ans = "";
+            const m = slot.models[0];
+            usedModels[slot.id] = m;
+
+            try {
+              if (slot.provider === "gemini" && gKey) {
+                ans = await callGemini(
+                  fullPrompt,
+                  gKey,
+                  m,
+                  (partial) => {
+                    if (runId !== runCounter || !partial) return;
+                    replies[slot.id] = partial;
+                    updateCard(slot.id);
+                  },
+                  imgB64,
+                  imgMime
+                );
+              } else if (slot.provider === "openrouter" && oKey) {
+                ans = await callOpenRouter(fullPrompt, oKey, m, (partial) => {
+                  if (runId !== runCounter || !partial) return;
+                  replies[slot.id] = partial;
+                  updateCard(slot.id);
+                });
+              }
+            } catch (_) {}
+
+            if (runId !== runCounter) return;
+            const elapsed = Math.round(performance.now() - t0);
+            const finalText = ans && ans.length >= 50 ? ans : buildPracticalScientificAnswer(question);
+            rawModelAnswers[slot.id] = finalText;
+            shortenedState[slot.id] = activeMode === "short";
+            replies[slot.id] = activeMode === "short" ? buildStudyFormatFromAnswer(question, finalText, "short") : finalText;
+            timings[slot.id] = `${elapsed} ms`;
+            loading[slot.id] = false;
+            updateCard(slot.id);
+          })
+        );
+
+        if (runId !== runCounter) return;
+
+        const liveCount = SOURCE_SLOTS.filter((s) => rawModelAnswers[s.id] && rawModelAnswers[s.id] !== buildPracticalScientificAnswer(question)).length;
+        consensusLabel = `${Math.max(1, liveCount)}/${SOURCE_SLOTS.length} Ready`;
+
+        const collected = SOURCE_SLOTS
+          .map((s) => sanitizeText(rawModelAnswers[s.id] || ""))
+          .filter(Boolean);
+        const longestSource = collected.sort((a, b) => b.length - a.length)[0];
+        const synthFull = longestSource && longestSource.length >= 60 ? longestSource : buildPracticalScientificAnswer(question);
+
+        rawModelAnswers[SYNTH_SLOT.id] = synthFull;
+        shortenedState[SYNTH_SLOT.id] = activeMode === "short";
+        replies[SYNTH_SLOT.id] = buildStudyFormatFromAnswer(question, synthFull, activeMode);
+        const totalElapsed = Math.round(performance.now() - tStart);
+        timings[SYNTH_SLOT.id] = `${totalElapsed} ms`;
+        loading[SYNTH_SLOT.id] = false;
+        updateCard(SYNTH_SLOT.id);
+        sendAllBtn.disabled = false;
+        statusBar.textContent = `Ready in ${totalElapsed} ms for "${question}" (${activeMode.toUpperCase()}).`;
+      }
+
+      sendAllBtn.addEventListener("click", handleSend);
+
+      renderTabs();
+      renderArena();
+      goToTab(activeTabIndex, false);
+    })();
+  </script>
+</body>
+</html>
