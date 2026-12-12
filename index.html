@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#f5f3ff" />
   <meta name="robots" content="index, follow" />
-  <meta name="description" content="Multi+ — Fast cross-verified multi-AI study app with distinct key-point flashcards, easy 5-question quizzes with why-correct info, and practical scientific answers." />
- <meta name="google-site-verification" content="IZ_3LhWme3fFlgSsR8GhC26Jvpt-lfksmLyvGMJGewg" />
+  <meta name="description" content="Multi+ — Fast cross-verified multi-AI study app with distinct key-point flashcards, easy 5-question quizzes with why-correct info, and direct answers." />
+  <meta name="google-site-verification" content="IZ_3LhWme3fFlgSsR8GhC26Jvpt-lfksmLyvGMJGewg" />
   <title>Multi+ — Verified Multi-AI Study App</title>
- <link id="pwaManifestLink" rel="manifest" >
-<link id="pwaIconLink" rel="apple-touchicon" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="pwaIconLink" rel="apple-touch-icon" />
   <style>
     :root {
       --bg-canvas: #faf8ff;
@@ -179,6 +179,7 @@
       scrollbar-width: none;
       padding: 2px 1px;
       align-items: center;
+      min-height: 36px;
     }
 
     .tabs-bar::-webkit-scrollbar {
@@ -503,7 +504,6 @@
       border-radius: 5px;
     }
 
-    /* Swipeable Purple/Violet Key-Point Flashcards */
     .fc-container {
       display: flex;
       flex-direction: column;
@@ -598,10 +598,25 @@
       color: #ffffff;
     }
 
+    .fc-point-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .fc-circle-dot {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: #ffffff;
+      margin-top: 8px;
+    }
+
     .fc-point-title {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
-      color: #e9d5ff;
+      color: #ffffff;
       margin-bottom: 4px;
     }
 
@@ -618,7 +633,6 @@
       color: #ddd6fe;
     }
 
-    /* Easy 5-Question Interactive Quiz */
     .quiz-deck {
       display: flex;
       flex-direction: column;
@@ -981,9 +995,9 @@
             <button id="newTurnBtn" class="pill-action" type="button">New</button>
           </div>
         </div>
-        <div id="statusBar" class="status-bar">Ask any topic for clear, practical answers, key-point flashcards, and easy quizzes.</div>
+        <div id="statusBar" class="status-bar">Ask any topic for direct answers, key-point flashcards, and easy quizzes.</div>
         <div id="modesBar" class="modes-bar" aria-label="Study Modes">
-          <button class="mode-chip active" data-mode="standard" type="button">Practical & Detailed</button>
+          <button class="mode-chip active" data-mode="standard" type="button">Direct Answer</button>
           <button class="mode-chip" data-mode="short" type="button">Shorten</button>
           <button class="mode-chip" data-mode="exam" type="button">Scientific Breakdown</button>
           <button class="mode-chip" data-mode="flashcards" type="button">Flashcards</button>
@@ -1024,8 +1038,8 @@
   <script>
     (function () {
       const BUILTIN_CONFIG = {
-        GEMINI_API_KEY: "AQ.Ab8RN6KFR4M9R03-TUy1_PzEmbzDKxlJby8pkaSFWN50RP-rGQ",
-        OPENROUTER_API_KEY: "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"
+        GEMINI_API_KEY: "AQ.Ab8RN6KZKH6mhko9ht3bqYYhKW4-Jp1hw81-htB7IHDqJgZ_8Q",
+        OPENROUTER_API_KEY: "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"
       };
 
       const memoryStore = {};
@@ -1053,7 +1067,12 @@
           tint: "#eff6ff",
           border: "#bfdbfe",
           accent: "#2563eb",
-          models: ["gemini-3.8-flash"],
+          models: [
+            "gemini-3.5-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-2.5-flash",
+            "gemini-2.0-flash"
+          ],
           provider: "gemini"
         },
         {
@@ -1062,7 +1081,11 @@
           tint: "#eefbf5",
           border: "#bbf7d0",
           accent: "#16a34a",
-          models: ["openrouter/free"],
+          models: [
+            "openrouter/free",
+            "google/gemma-3-27b-it:free",
+            "mistralai/mistral-small-3.1-24b-instruct:free"
+          ],
           provider: "openrouter"
         },
         {
@@ -1071,7 +1094,11 @@
           tint: "#fff5ef",
           border: "#fed7aa",
           accent: "#ea580c",
-          models: ["google/gemma-3-27b-it:free"],
+          models: [
+            "google/gemma-3-27b-it:free",
+            "openrouter/free",
+            "mistralai/mistral-small-3.1-24b-instruct:free"
+          ],
           provider: "openrouter"
         },
         {
@@ -1080,7 +1107,11 @@
           tint: "#fff1f5",
           border: "#fecdd3",
           accent: "#e11d48",
-          models: ["mistralai/mistral-small-3.1-24b-instruct:free"],
+          models: [
+            "openrouter/free",
+            "google/gemma-3-27b-it:free",
+            "mistralai/mistral-small-3.1-24b-instruct:free"
+          ],
           provider: "openrouter"
         },
         {
@@ -1089,7 +1120,7 @@
           tint: "#f3efff",
           border: "#c4b5fd",
           accent: "#6d28d9",
-          models: ["gemini-3.8-flash", "MultiPlus Synthesizer"],
+          models: ["MultiPlus Synthesizer"],
           provider: "synthesizer",
           isMultiPlus: true
         }
@@ -1099,7 +1130,7 @@
       const SYNTH_SLOT = MODEL_SLOTS.find((s) => s.isMultiPlus);
 
       const WINS_KEY = "multiplus_wins_v14";
-      const TIMEOUT_MS = 3500;
+      const TIMEOUT_MS = 14000;
 
       let wins = loadWins();
       let pickedId = null;
@@ -1143,6 +1174,10 @@
 
       let deferredPrompt = null;
 
+      function setStatus(msg) {
+        if (statusBar) statusBar.textContent = String(msg || "");
+      }
+
       function showBanner(msg) {
         if (!infoBanner) return;
         infoBanner.innerHTML = "";
@@ -1166,72 +1201,125 @@
 
       function isErrorOrNotice(text) {
         const t = String(text || "").trim();
-        return !t || /^Notice\s*:/i.test(t) || /^Setup Required\s*:/i.test(t) || /^No model returned/i.test(t);
+        return (
+          !t ||
+          /^Notice\s*:/i.test(t) ||
+          /^Setup Required\s*:/i.test(t) ||
+          /^No model returned/i.test(t) ||
+          /^Model error/i.test(t)
+        );
       }
 
-      function buildPracticalScientificAnswer(topic) {
-        const t = sanitizeText(topic || "this topic");
-        return [
-          `SECTION : Core Concept & Logical Proof`,
-          `• Main Idea : ${t} works through clear cause-and-effect steps that can be observed, tested, and verified in practice.`,
-          `• Why It Is True : Logical reasoning and real-world evidence back up ${t}—we can see how changing one factor changes the result.`,
-          ``,
-          `SECTION : Key Steps & Real Use`,
-          `• How It Happens : Specific starting conditions trigger the main process, moving step by step toward a clear outcome.`,
-          `• Practical Example : In everyday situations, ${t} helps people make accurate choices, solve problems, and avoid guesswork.`,
-          `• What to Watch Out For : Jumping to conclusions without checking facts or ignoring limits can lead to wrong results.`,
-          `• Quick Takeaway : Keep in mind what causes ${t}, how the steps connect, and when it applies best.`
-        ].join("\n");
+      function stripMetaMethodTalk(text) {
+        const metaPatterns = [
+          /^(here is how you can|to solve this|you can solve this by|steps to solve|how to approach|study tip|approach this by|first,? try to|let's break down how to)/i,
+          /\b(how to solve|steps to solve|method to solve|how you can solve|how to find the answer|how to figure out)\b/i
+        ];
+        return String(text || "")
+          .split("\n")
+          .filter((line) => {
+            const trimmed = sanitizeText(line);
+            if (!trimmed) return false;
+            if (/^SECTION\s*:/i.test(trimmed) || /^(•|o|-|\d+[.)])\s+/i.test(trimmed)) {
+              const contentPart = trimmed
+                .replace(/^SECTION\s*:\s*/i, "")
+                .replace(/^(•|o|-|\d+[.)])\s+/i, "");
+              return !metaPatterns.some((rx) => rx.test(contentPart));
+            }
+            return !metaPatterns.some((rx) => rx.test(trimmed));
+          })
+          .join("\n")
+          .trim();
+      }
+
+      function isPlaceholderLabel(text) {
+        const t = sanitizeText(text || "").trim();
+        if (!t) return true;
+        return /^(direct\s*answer(?:\s*\/\s*fact)?|direct\s*fact|key\s*point|important\s*point|point|label|fact|item|section|step|note)\s*\d*$/i.test(t);
+      }
+
+      function splitNaturalLabelAndDetail(rawItemText) {
+        const stripped = sanitizeText(String(rawItemText || "").replace(/^(•|o|-|\d+[.)])\s+/i, ""));
+        if (!stripped) return { label: "", detail: "" };
+
+        const colonIdx = stripped.indexOf(":");
+        if (colonIdx > 1 && colonIdx <= 40) {
+          const candidateLabel = sanitizeText(stripped.slice(0, colonIdx));
+          const candidateDetail = sanitizeText(stripped.slice(colonIdx + 1));
+          if (candidateLabel && candidateDetail && !isPlaceholderLabel(candidateLabel)) {
+            return { label: candidateLabel, detail: candidateDetail };
+          }
+          if (candidateDetail) {
+            return { label: "", detail: candidateDetail };
+          }
+        }
+
+        return { label: "", detail: stripped };
+      }
+
+      function formatLabeledTopicAnswer(question, rawText) {
+        const qClean = sanitizeText(question || currentQuestion || "Topic");
+        const cleaned = stripMetaMethodTalk(sanitizeText(rawText || ""));
+        if (!cleaned || isErrorOrNotice(cleaned)) return cleaned;
+
+        const rawLines = cleaned
+          .split(/\n+/)
+          .map((l) => sanitizeText(l))
+          .filter((l) => l.length >= 6 && !isErrorOrNotice(l) && !/^SECTION\s*:/i.test(l));
+
+        const items = [];
+        for (const line of rawLines) {
+          const strippedNum = sanitizeText(line.replace(/^(•|o|-|\d+[.)])\s+/i, ""));
+          if (!strippedNum) continue;
+          const parsed = splitNaturalLabelAndDetail(strippedNum);
+          if (parsed.label && parsed.detail) {
+            items.push(`• ${parsed.label} : ${parsed.detail}`);
+          } else {
+            const words = strippedNum.split(/\s+/).filter(Boolean);
+            const topicLabel = words.slice(0, 3).join(" ") || qClean;
+            items.push(`• ${topicLabel} : ${strippedNum}`);
+          }
+          if (items.length >= 6) break;
+        }
+
+        if (!items.length) return cleaned;
+        return [`SECTION : ${qClean}`, ...items].join("\n");
       }
 
       (function initPwa() {
-        const iconSvg =
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-          '<rect width="512" height="512" rx="112" fill="#5b21b6"/>' +
-          '<rect x="36" y="36" width="440" height="440" rx="88" fill="none" stroke="#ddd6fe" stroke-width="20"/>' +
-          '<text x="256" y="295" text-anchor="middle" fill="#ffffff" font-family="system-ui, Arial, sans-serif" font-size="150" font-weight="800">M+</text>' +
-          "</svg>";
-        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-        const appleLink = document.getElementById("pwaIconLink");
-        if (appleLink) appleLink.href = iconUrl;
+        try {
+          const iconSvg =
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+            '<rect width="512" height="512" rx="112" fill="#5b21b6"/>' +
+            '<rect x="36" y="36" width="440" height="440" rx="88" fill="none" stroke="#ddd6fe" stroke-width="20"/>' +
+            '<text x="256" y="295" text-anchor="middle" fill="#ffffff" font-family="system-ui, Arial, sans-serif" font-size="150" font-weight="800">M+</text>' +
+            "</svg>";
+          const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+          const appleLink = document.getElementById("pwaIconLink");
+          if (appleLink) appleLink.href = iconUrl;
 
-        const isHttp = /^https?:$/i.test(window.location.protocol);
-        const startUrl = isHttp ? (window.location.pathname || "./") : "./";
-        const manifestLink = document.getElementById("pwaManifestLink");
+          const isHttp = /^https?:$/i.test(window.location.protocol);
+          const startUrl = isHttp ? (window.location.pathname || "./") : "./";
+          const manifestLink = document.getElementById("pwaManifestLink");
 
-        if (manifestLink && typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
-          const manifestData = {
-            name: "Multi+ — Verified Multi-AI Study App",
-            short_name: "Multi+",
-            description: "Fast multi-AI study app with key-point flashcards, easy 5-question quizzes, and practical scientific answers.",
-            id: startUrl,
-            start_url: startUrl,
-            scope: "./",
-            display: "standalone",
-            background_color: "#faf8ff",
-            theme_color: "#f5f3ff",
-            prefer_related_applications: false,
-            icons: [{ src: iconUrl, sizes: "192x192 512x512", type: "image/svg+xml", purpose: "any" }]
-          };
-          try {
+          if (manifestLink && typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+            const manifestData = {
+              name: "Multi+ — Verified Multi-AI Study App",
+              short_name: "Multi+",
+              description: "Fast multi-AI study app with key-point flashcards, easy 5-question quizzes, and direct answers.",
+              id: startUrl,
+              start_url: startUrl,
+              scope: "./",
+              display: "standalone",
+              background_color: "#faf8ff",
+              theme_color: "#f5f3ff",
+              prefer_related_applications: false,
+              icons: [{ src: iconUrl, sizes: "192x192 512x512", type: "image/svg+xml", purpose: "any" }]
+            };
             const mBlob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
             manifestLink.href = URL.createObjectURL(mBlob);
-          } catch (_) {}
-        }
-
-        if (isHttp && "serviceWorker" in navigator && typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
-          const swSource = [
-            'const CACHE_NAME = "multiplus-pwa-v14";',
-            'self.addEventListener("install", (event) => { event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope])).catch(() => {})); self.skipWaiting(); });',
-            'self.addEventListener("activate", (event) => { event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))); self.clients.claim(); });',
-            'self.addEventListener("fetch", (event) => { if (event.request.method !== "GET") return; const reqUrl = new URL(event.request.url); if (reqUrl.origin === self.location.origin) { event.respondWith(fetch(event.request).then((res) => { const clone = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {}); return res; }).catch(() => caches.match(event.request))); } });'
-          ].join("\n");
-          try {
-            const swBlob = new Blob([swSource], { type: "application/javascript" });
-            const swUrl = URL.createObjectURL(swBlob);
-            navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
-          } catch (_) {}
-        }
+          }
+        } catch (_) {}
       })();
 
       window.addEventListener("beforeinstallprompt", (e) => {
@@ -1249,49 +1337,53 @@
           installAppBtn.classList.remove("install-ready");
           installAppBtn.textContent = "Installed";
         }
-        statusBar.textContent = "Multi+ installed on home screen.";
+        setStatus("Multi+ installed on home screen.");
       });
 
-      installAppBtn.addEventListener("click", async () => {
-        if (deferredPrompt && typeof deferredPrompt.prompt === "function") {
-          try {
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-          } catch (_) {}
-          deferredPrompt = null;
-          installAppBtn.classList.remove("install-ready");
-          return;
-        }
-        const isWeb = /^https?:$/i.test(window.location.protocol);
-        showBanner(
-          isWeb
-            ? "In Chrome, tap the menu (top right) then Install app or Add to Home screen. On iPhone Safari, tap Share then Add to Home Screen."
-            : "Host Multi+ on your free GitHub Pages link or custom domain to install it directly on your device."
-        );
-      });
+      if (installAppBtn) {
+        installAppBtn.addEventListener("click", async () => {
+          if (deferredPrompt && typeof deferredPrompt.prompt === "function") {
+            try {
+              deferredPrompt.prompt();
+              await deferredPrompt.userChoice;
+            } catch (_) {}
+            deferredPrompt = null;
+            installAppBtn.classList.remove("install-ready");
+            return;
+          }
+          const isWeb = /^https?:$/i.test(window.location.protocol);
+          showBanner(
+            isWeb
+              ? "In Chrome, tap the menu (top right) then Install app or Add to Home screen. On iPhone Safari, tap Share then Add to Home Screen."
+              : "Host Multi+ on your free GitHub Pages link or custom domain to install it directly on your device."
+          );
+        });
+      }
 
-      shareAppBtn.addEventListener("click", async () => {
-        const isWeb = /^https?:$/i.test(window.location.protocol);
-        const link = isWeb ? window.location.href : "";
-        if (link && navigator.share) {
-          try {
-            await navigator.share({
-              title: "Multi+ — Verified Multi-AI Study App",
-              text: "Fast multi-AI study app with key-point flashcards, easy 5-question quizzes, and practical scientific answers.",
-              url: link
-            });
-            return;
-          } catch (_) {}
-        }
-        if (link && navigator.clipboard && navigator.clipboard.writeText) {
-          try {
-            await navigator.clipboard.writeText(link);
-            showBanner("Link copied : " + link);
-            return;
-          } catch (_) {}
-        }
-        showBanner("Share your live website URL once hosted.");
-      });
+      if (shareAppBtn) {
+        shareAppBtn.addEventListener("click", async () => {
+          const isWeb = /^https?:$/i.test(window.location.protocol);
+          const link = isWeb ? window.location.href : "";
+          if (link && navigator.share) {
+            try {
+              await navigator.share({
+                title: "Multi+ — Verified Multi-AI Study App",
+                text: "Fast multi-AI study app with key-point flashcards, easy 5-question quizzes, and direct answers.",
+                url: link
+              });
+              return;
+            } catch (_) {}
+          }
+          if (link && navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              await navigator.clipboard.writeText(link);
+              showBanner("Link copied : " + link);
+              return;
+            } catch (_) {}
+          }
+          showBanner("Share your live website URL once hosted.");
+        });
+      }
 
       function loadWins() {
         try {
@@ -1305,8 +1397,7 @@
         storage.set(WINS_KEY, JSON.stringify(wins));
       }
 
-      function getTopicSourceText(question, preferredSlotId) {
-        const q = sanitizeText(question || currentQuestion || "this topic");
+      function getTopicSourceText(preferredSlotId) {
         if (preferredSlotId && rawModelAnswers[preferredSlotId] && !isErrorOrNotice(rawModelAnswers[preferredSlotId])) {
           return rawModelAnswers[preferredSlotId];
         }
@@ -1318,113 +1409,126 @@
             return rawModelAnswers[s.id];
           }
         }
-        return buildPracticalScientificAnswer(q);
+        return "";
       }
 
-      function extractDistinctAnswerPoints(question, sourceText) {
-        const q = sanitizeText(question || "this topic");
-        const rawLines = sanitizeText(sourceText || "")
+      function extractDistinctAnswerPoints(sourceText) {
+        const cleaned = stripMetaMethodTalk(sanitizeText(sourceText || ""));
+        let rawLines = cleaned
           .split(/\n+/)
           .map((l) => sanitizeText(l))
           .filter((l) => l.length >= 10 && !isErrorOrNotice(l) && !/^SECTION\s*:/i.test(l));
+
+        if (rawLines.length <= 1 && cleaned.length > 40) {
+          rawLines = cleaned
+            .split(/(?<=[.!?])\s+/)
+            .map((s) => sanitizeText(s))
+            .filter((s) => s.length >= 12);
+        }
 
         const items = [];
         const seen = new Set();
 
         for (const l of rawLines) {
-          const stripped = sanitizeText(l.replace(/^(•|o|-|\d+[.)])\s+/i, ""));
-          if (stripped.length < 12) continue;
-          const idx = stripped.indexOf(":");
-          const label = idx > 1 && idx <= 36 ? sanitizeText(stripped.slice(0, idx)) : `Important Point ${items.length + 1}`;
-          const detail = idx > 1 && idx <= 36 ? sanitizeText(stripped.slice(idx + 1)) : stripped;
-          const key = detail.toLowerCase().slice(0, 40);
-          if (!detail || seen.has(key)) continue;
+          const parsed = splitNaturalLabelAndDetail(l);
+          if (!parsed.detail || parsed.detail.length < 10) continue;
+          const key = parsed.detail.toLowerCase().slice(0, 40);
+          if (seen.has(key)) continue;
           seen.add(key);
-          items.push({ label, detail });
+          items.push({ label: parsed.label, detail: parsed.detail });
           if (items.length >= 7) break;
         }
 
-        const fallbackAngles = [
-          { label: "Core Meaning", detail: `${q} is built on clear, testable principles rather than guesswork.` },
-          { label: "How It Works", detail: `Step-by-step actions connect initial conditions to a predictable result in ${q}.` },
-          { label: "Scientific Proof", detail: `Repeatable observations and real evidence confirm how ${q} behaves.` },
-          { label: "Practical Use", detail: `You can apply ${q} in real situations to solve problems faster and more reliably.` },
-          { label: "Key Factor", detail: `Changing the main driving condition changes the outcome of ${q}.` },
-          { label: "Common Trap", detail: `Ignoring limits or mixing up cause and effect can give a false result.` },
-          { label: "Memory Hook", detail: `Remember the cause, the middle step, and the final result of ${q}.` }
-        ];
+        return items;
+      }
 
-        for (const fb of fallbackAngles) {
-          if (items.length >= 7) break;
-          const key = fb.detail.toLowerCase().slice(0, 40);
-          if (!seen.has(key)) {
-            seen.add(key);
-            items.push(fb);
-          }
-        }
-
-        return items.slice(0, 7);
+      function truncateClean(str, maxLen) {
+        const s = sanitizeText(str || "");
+        if (s.length <= maxLen) return s;
+        const cut = s.slice(0, maxLen);
+        const lastSpace = cut.lastIndexOf(" ");
+        return (lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trim();
       }
 
       function buildStudyFormatFromAnswer(question, sourceText, mode) {
         const qClean = sanitizeText(question || currentQuestion || "Your Topic");
-        const cleanSource = sanitizeText(sourceText || "");
-        const points = extractDistinctAnswerPoints(qClean, cleanSource);
+        const cleanSource = stripMetaMethodTalk(sanitizeText(sourceText || ""));
+        if (!cleanSource || isErrorOrNotice(cleanSource)) {
+          return cleanSource || `No live model response received for "${qClean}". Check API keys, model names, or network connection.`;
+        }
+        const points = extractDistinctAnswerPoints(cleanSource);
 
         if (mode === "short") {
+          if (!points.length) return cleanSource;
           return [
-            `SECTION : Quick Summary (All Key Points)`,
+            "SECTION : Direct Summary",
             ...points.slice(0, 6).map((p) => {
               const firstSent = sanitizeText(p.detail).split(/(?<=[.!?])\s+/)[0] || p.detail;
-              return `• ${p.label} : ${firstSent}`;
+              return p.label ? `• ${p.label} : ${firstSent}` : `• ${firstSent}`;
             })
           ].join("\n");
         }
 
         if (mode === "flashcards") {
-          // Each flashcard presents a distinct important point from the answer (no Q&A, no repeated phrasing)
+          if (!points.length) return cleanSource;
           return points.slice(0, 7).map((p, idx) => {
-            return `POINTCARD ${idx + 1} :: HEAD: ${p.label} :: BODY: ${p.detail}`;
+            return `POINTCARD ${idx + 1} :: HEAD: ${p.label || ""} :: BODY: ${p.detail}`;
           }).join("\n");
         }
 
         if (mode === "quiz") {
-          // 5 easy-to-read questions grounded directly in the answer points
+          if (!points.length) return cleanSource;
+          const p0 = points[0];
+          const p1 = points[1] || p0;
+          const p2 = points[2] || p0;
+          const p3 = points[3] || p1;
+          const p4 = points[4] || p2;
+
           const easyQuestions = [
             {
-              q: `In simple words, what is the main point about "${points[0].label}" for ${qClean}?`,
-              good: points[0].detail.slice(0, 95),
-              bad1: `It has no real reason or pattern at all.`,
-              bad2: `It only happens by magic with no cause.`,
-              why: `${points[0].detail} This directly matches the main idea of ${qClean}.`
+              q: p0.label
+                ? `According to the answer on ${qClean}, what is stated under ${p0.label}?`
+                : `Which statement is directly given for ${qClean}?`,
+              good: truncateClean(p0.detail, 95),
+              bad1: "An unrelated claim not stated in the answer.",
+              bad2: `The exact opposite of ${p0.label || qClean}.`,
+              why: p0.detail
             },
             {
-              q: `How do you know a claim about ${qClean} is actually true?`,
-              good: `We check clear facts, logic, and repeatable results.`,
-              bad1: `We believe it just because someone said it loudly.`,
-              bad2: `We ignore proof even when tests fail.`,
-              why: `Good science and clear thinking rely on facts and repeatable proof, not guesswork.`
+              q: p1.label
+                ? `What key fact is given under ${p1.label} for ${qClean}?`
+                : `What is another direct fact stated for ${qClean}?`,
+              good: truncateClean(p1.detail, 95),
+              bad1: `A claim with no basis in ${qClean}.`,
+              bad2: `Something unrelated to ${p1.label || qClean}.`,
+              why: p1.detail
             },
             {
-              q: `Why is ${qClean} useful in real life?`,
-              good: points[3] ? points[3].detail.slice(0, 95) : `It helps solve real problems in a practical way.`,
-              bad1: `It cannot help with any real problem at all.`,
-              bad2: `It only makes simple tasks harder for no reason.`,
-              why: `${points[3] ? points[3].detail : `It gives practical value in real situations.`} That is why it is useful.`
+              q: p2.label
+                ? `What does ${p2.label} state about ${qClean}?`
+                : `Which point matches the answer on ${qClean}?`,
+              good: truncateClean(p2.detail, 95),
+              bad1: `An inaccurate statement about ${qClean}.`,
+              bad2: "A detail outside the topic.",
+              why: p2.detail
             },
             {
-              q: `What mistake should you avoid when learning or using ${qClean}?`,
-              good: `Mixing up two things just because they happen around the same time, or skipping key limits.`,
-              bad1: `Checking how things actually connect before deciding.`,
-              bad2: `Looking at real examples to understand clearly.`,
-              why: `Assuming two things cause each other just because they appear together—or forgetting limits—is a common mistake.`
+              q: p3.label
+                ? `What is stated under ${p3.label} for ${qClean}?`
+                : `Which fact is included in the explanation of ${qClean}?`,
+              good: truncateClean(p3.detail, 95),
+              bad1: `Ignoring the core facts of ${qClean}.`,
+              bad2: `Guessing without checking ${qClean}.`,
+              why: p3.detail
             },
             {
-              q: `What is the easiest way to remember ${qClean}?`,
-              good: `Remember what starts it, how the steps move forward, and what result you get.`,
-              bad1: `Memorize random words without knowing what they mean.`,
-              bad2: `Skip the main steps and guess at the end.`,
-              why: `Linking the start, the steps, and the final result makes the whole topic easy to recall.`
+              q: p4.label
+                ? `Which statement aligns with ${p4.label}?`
+                : `Which statement is accurate regarding ${qClean}?`,
+              good: truncateClean(p4.detail, 95),
+              bad1: `Contradicting ${p4.label || qClean}.`,
+              bad2: "A fabricated detail.",
+              why: p4.detail
             }
           ];
 
@@ -1443,16 +1547,18 @@
         }
 
         if (mode === "exam") {
+          if (!points.length) return cleanSource;
           return [
-            `SECTION : Key Points Breakdown (${qClean})`,
-            ...points.map((p) => `• ${p.label} : ${p.detail}`)
+            `SECTION : Scientific & Factual Breakdown (${qClean})`,
+            ...points.map((p) => (p.label ? `• ${p.label} : ${p.detail}` : `• ${p.detail}`))
           ].join("\n");
         }
 
-        return cleanSource && cleanSource.length >= 60 ? cleanSource : buildPracticalScientificAnswer(qClean);
+        return cleanSource;
       }
 
       function syncModeChipActive(mode) {
+        if (!modesBar) return;
         modesBar.querySelectorAll(".mode-chip").forEach((c) => {
           c.classList.toggle("active", c.dataset.mode === mode);
         });
@@ -1462,115 +1568,131 @@
         activeMode = mode;
         syncModeChipActive(mode);
 
-        const qText = sanitizeText(currentQuestion || promptInput.value.trim());
+        const qText = sanitizeText(currentQuestion || (promptInput ? promptInput.value.trim() : ""));
         if (!qText) {
-          statusBar.textContent = `Mode : ${mode.toUpperCase()} — type a topic and tap Send.`;
+          setStatus(`Mode : ${mode.toUpperCase()} — type a topic or question and tap Send.`);
           return;
         }
         if (!currentQuestion) {
           currentQuestion = qText;
-          activePromptText.textContent = qText;
-          activePromptStrip.classList.add("visible");
+          if (activePromptText) activePromptText.textContent = qText;
+          if (activePromptStrip) activePromptStrip.classList.add("visible");
         }
 
         const slotId = targetSlotId || SYNTH_SLOT.id;
-        const sourceText = getTopicSourceText(qText, slotId);
+        const sourceText = getTopicSourceText(slotId);
         shortenedState[slotId] = mode === "short";
         replies[slotId] = buildStudyFormatFromAnswer(qText, sourceText, mode);
         updateCard(slotId);
         goToTab(typeof tabIndex === "number" ? tabIndex : 4, true);
-        statusBar.textContent = `Showing "${qText}" in ${mode.toUpperCase()} mode.`;
+        setStatus(`Showing "${qText}" in ${mode.toUpperCase()} mode.`);
       }
 
-      modesBar.addEventListener("click", (e) => {
-        const btn = e.target.closest(".mode-chip");
-        if (!btn) return;
-        const mode = btn.dataset.mode || "standard";
-        applyModeToCurrentTopic(mode, SYNTH_SLOT.id, 4);
-      });
+      if (modesBar) {
+        modesBar.addEventListener("click", (e) => {
+          const btn = e.target.closest(".mode-chip");
+          if (!btn) return;
+          const mode = btn.dataset.mode || "standard";
+          applyModeToCurrentTopic(mode, SYNTH_SLOT.id, 4);
+        });
+      }
 
-      scanPageBtn.addEventListener("click", () => {
-        scanFileInput.value = "";
-        scanFileInput.click();
-      });
+      if (scanPageBtn && scanFileInput) {
+        scanPageBtn.addEventListener("click", () => {
+          scanFileInput.value = "";
+          scanFileInput.click();
+        });
+      }
 
-      removeImageBtn.addEventListener("click", () => {
-        attachedImageBase64 = "";
-        attachedImageName = "";
-        imageChip.classList.remove("visible");
-      });
+      if (removeImageBtn) {
+        removeImageBtn.addEventListener("click", () => {
+          attachedImageBase64 = "";
+          attachedImageName = "";
+          if (imageChip) imageChip.classList.remove("visible");
+        });
+      }
 
-      scanFileInput.addEventListener("change", (e) => {
-        const file = e.target && e.target.files && e.target.files[0];
-        if (!file) return;
-        attachedImageName = sanitizeText(file.name || "Scanned Image");
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            try {
-              const maxDim = 900;
-              let w = img.width;
-              let h = img.height;
-              if (w > maxDim || h > maxDim) {
-                if (w > h) {
-                  h = Math.round((h * maxDim) / w);
-                  w = maxDim;
-                } else {
-                  w = Math.round((w * maxDim) / h);
-                  h = maxDim;
+      if (scanFileInput) {
+        scanFileInput.addEventListener("change", (e) => {
+          const file = e.target && e.target.files && e.target.files[0];
+          if (!file) return;
+          attachedImageName = sanitizeText(file.name || "Scanned Image");
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              try {
+                const maxDim = 900;
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                  if (w > h) {
+                    h = Math.round((h * maxDim) / w);
+                    w = maxDim;
+                  } else {
+                    w = Math.round((w * maxDim) / h);
+                    h = maxDim;
+                  }
                 }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+                const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+                attachedImageBase64 = dataUrl.split(",")[1] || "";
+                attachedImageMime = "image/jpeg";
+                if (imageChipLabel) imageChipLabel.textContent = `Image attached (${attachedImageName.slice(0, 18)})`;
+                if (imageChip) imageChip.classList.add("visible");
+                setStatus("Image attached — ask your question or tap Send.");
+              } catch (_) {
+                setStatus("Could not process image.");
               }
-              const canvas = document.createElement("canvas");
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, w, h);
-              const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
-              attachedImageBase64 = dataUrl.split(",")[1] || "";
-              attachedImageMime = "image/jpeg";
-              imageChipLabel.textContent = `Image attached (${attachedImageName.slice(0, 18)})`;
-              imageChip.classList.add("visible");
-              statusBar.textContent = "Image attached — ask your question or tap Send.";
-            } catch (_) {
-              statusBar.textContent = "Could not process image.";
-            }
+            };
+            img.onerror = function () {
+              setStatus("Could not read selected image.");
+            };
+            img.src = ev.target.result;
           };
-          img.onerror = function () {
-            statusBar.textContent = "Could not read selected image.";
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
+          reader.readAsDataURL(file);
+        });
+      }
 
       function syncClearBtn() {
-        clearPromptBtn.classList.toggle("visible", promptInput.value.length > 0);
+        if (clearPromptBtn && promptInput) {
+          clearPromptBtn.classList.toggle("visible", promptInput.value.length > 0);
+        }
       }
 
       function resetInputHeight() {
-        promptInput.style.height = "38px";
+        if (promptInput) promptInput.style.height = "38px";
       }
 
-      promptInput.addEventListener("input", () => {
-        promptInput.style.height = "auto";
-        promptInput.style.height = Math.min(promptInput.scrollHeight, 116) + "px";
-        syncClearBtn();
-      });
+      if (promptInput) {
+        promptInput.addEventListener("input", () => {
+          promptInput.style.height = "auto";
+          promptInput.style.height = Math.min(promptInput.scrollHeight, 116) + "px";
+          syncClearBtn();
+        });
 
-      promptInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          handleSend();
-        }
-      });
+        promptInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleSend();
+          }
+        });
+      }
 
-      clearPromptBtn.addEventListener("click", () => {
-        promptInput.value = "";
-        resetInputHeight();
-        syncClearBtn();
-        promptInput.focus();
-      });
+      if (clearPromptBtn) {
+        clearPromptBtn.addEventListener("click", () => {
+          if (promptInput) {
+            promptInput.value = "";
+            resetInputHeight();
+            syncClearBtn();
+            promptInput.focus();
+          }
+        });
+      }
 
       function resetState() {
         pickedId = null;
@@ -1586,39 +1708,38 @@
         });
       }
 
-      newTurnBtn.addEventListener("click", () => {
-        runCounter += 1;
-        sendAllBtn.disabled = false;
-        promptInput.value = "";
-        resetInputHeight();
-        syncClearBtn();
-        attachedImageBase64 = "";
-        attachedImageName = "";
-        imageChip.classList.remove("visible");
-        currentQuestion = "";
-        resetState();
-        consensusLabel = "Ready";
-        activePromptStrip.classList.remove("visible");
-        activePromptText.textContent = "";
-        statusBar.textContent = "Ask any topic for clear, practical answers, key-point flashcards, and easy quizzes.";
-        renderArena();
-        promptInput.focus();
-      });
+      if (newTurnBtn) {
+        newTurnBtn.addEventListener("click", () => {
+          runCounter += 1;
+          if (sendAllBtn) sendAllBtn.disabled = false;
+          if (promptInput) {
+            promptInput.value = "";
+            resetInputHeight();
+          }
+          syncClearBtn();
+          attachedImageBase64 = "";
+          attachedImageName = "";
+          if (imageChip) imageChip.classList.remove("visible");
+          currentQuestion = "";
+          resetState();
+          consensusLabel = "Ready";
+          if (activePromptStrip) activePromptStrip.classList.remove("visible");
+          if (activePromptText) activePromptText.textContent = "";
+          setStatus("Ask any topic for direct answers, key-point flashcards, and easy quizzes.");
+          renderArena();
+          goToTab(activeTabIndex, false);
+          if (promptInput) promptInput.focus();
+        });
+      }
 
       function buildVisualDiagramFromQuestion(slot, question, answerText) {
         const qClean = sanitizeText(question || "Your Topic").slice(0, 44);
-        const points = sanitizeText(answerText || "")
-          .split(/\n+/)
-          .filter((l) => !/^SECTION\s*:/i.test(l))
-          .map((l) => sanitizeText(l.replace(/^(•|o|-|\d+[.)])\s+/i, "")))
-          .filter((l) => l.length > 4)
-          .slice(0, 3);
+        const points = extractDistinctAnswerPoints(answerText || "").slice(0, 3);
 
         const nodes = [0, 1, 2].map((i) => {
-          const raw = points[i] || `Key Point ${i + 1}`;
-          const segs = raw.split(/\s*:\s*/);
-          const head = sanitizeText(segs[0] || `Step ${i + 1}`).slice(0, 22);
-          const body = sanitizeText((segs.length > 1 ? segs.slice(1).join(" : ") : segs[0]) || "").slice(0, 44);
+          const p = points[i] || { label: "", detail: "" };
+          const head = p.label ? sanitizeText(p.label).slice(0, 24) : "";
+          const body = sanitizeText(p.detail || "").slice(0, 46);
           return { head, body };
         });
 
@@ -1643,22 +1764,31 @@
               <line x1="495" y1="78" x2="495" y2="102" stroke="${escapeHtml(stroke)}" stroke-width="2" />
 
               <rect x="20" y="102" width="170" height="96" rx="14" fill="#ffffff" stroke="${escapeHtml(stroke)}" stroke-width="1.8" />
-              <circle cx="38" cy="122" r="6" fill="${escapeHtml(stroke)}" />
-              <text x="52" y="126" font-size="11.5" font-weight="800" fill="#1f1b2e">${escapeHtml(nodes[0].head)}</text>
-              <text x="32" y="148" font-size="10.5" fill="#475569">${escapeHtml(nodes[0].body.slice(0, 24))}</text>
-              <text x="32" y="164" font-size="10.5" fill="#475569">${escapeHtml(nodes[0].body.slice(24))}</text>
+              <circle cx="38" cy="122" r="5" fill="${escapeHtml(stroke)}" />
+              ${nodes[0].head
+                ? `<text x="50" y="126" font-size="11.5" font-weight="800" fill="#1f1b2e">${escapeHtml(nodes[0].head)}</text>
+                   <text x="32" y="148" font-size="10.5" fill="#475569">${escapeHtml(nodes[0].body.slice(0, 24))}</text>
+                   <text x="32" y="164" font-size="10.5" fill="#475569">${escapeHtml(nodes[0].body.slice(24))}</text>`
+                : `<text x="50" y="126" font-size="10.5" fill="#1f1b2e">${escapeHtml(nodes[0].body.slice(0, 22))}</text>
+                   <text x="32" y="144" font-size="10.5" fill="#475569">${escapeHtml(nodes[0].body.slice(22, 44))}</text>`}
 
               <rect x="215" y="102" width="170" height="96" rx="14" fill="#ffffff" stroke="${escapeHtml(stroke)}" stroke-width="1.8" />
-              <circle cx="233" cy="122" r="6" fill="${escapeHtml(stroke)}" />
-              <text x="247" y="126" font-size="11.5" font-weight="800" fill="#1f1b2e">${escapeHtml(nodes[1].head)}</text>
-              <text x="227" y="148" font-size="10.5" fill="#475569">${escapeHtml(nodes[1].body.slice(0, 24))}</text>
-              <text x="227" y="164" font-size="10.5" fill="#475569">${escapeHtml(nodes[1].body.slice(24))}</text>
+              <circle cx="233" cy="122" r="5" fill="${escapeHtml(stroke)}" />
+              ${nodes[1].head
+                ? `<text x="245" y="126" font-size="11.5" font-weight="800" fill="#1f1b2e">${escapeHtml(nodes[1].head)}</text>
+                   <text x="227" y="148" font-size="10.5" fill="#475569">${escapeHtml(nodes[1].body.slice(0, 24))}</text>
+                   <text x="227" y="164" font-size="10.5" fill="#475569">${escapeHtml(nodes[1].body.slice(24))}</text>`
+                : `<text x="245" y="126" font-size="10.5" fill="#1f1b2e">${escapeHtml(nodes[1].body.slice(0, 22))}</text>
+                   <text x="227" y="144" font-size="10.5" fill="#475569">${escapeHtml(nodes[1].body.slice(22, 44))}</text>`}
 
               <rect x="410" y="102" width="170" height="96" rx="14" fill="#ffffff" stroke="${escapeHtml(stroke)}" stroke-width="1.8" />
-              <circle cx="428" cy="122" r="6" fill="${escapeHtml(stroke)}" />
-              <text x="442" y="126" font-size="11.5" font-weight="800" fill="#1f1b2e">${escapeHtml(nodes[2].head)}</text>
-              <text x="422" y="148" font-size="10.5" fill="#475569">${escapeHtml(nodes[2].body.slice(0, 24))}</text>
-              <text x="422" y="164" font-size="10.5" fill="#475569">${escapeHtml(nodes[2].body.slice(24))}</text>
+              <circle cx="428" cy="122" r="5" fill="${escapeHtml(stroke)}" />
+              ${nodes[2].head
+                ? `<text x="440" y="126" font-size="11.5" font-weight="800" fill="#1f1b2e">${escapeHtml(nodes[2].head)}</text>
+                   <text x="422" y="148" font-size="10.5" fill="#475569">${escapeHtml(nodes[2].body.slice(0, 24))}</text>
+                   <text x="422" y="164" font-size="10.5" fill="#475569">${escapeHtml(nodes[2].body.slice(24))}</text>`
+                : `<text x="440" y="126" font-size="10.5" fill="#1f1b2e">${escapeHtml(nodes[2].body.slice(0, 22))}</text>
+                   <text x="422" y="144" font-size="10.5" fill="#475569">${escapeHtml(nodes[2].body.slice(22, 44))}</text>`}
             </svg>
           </div>
         `;
@@ -1673,14 +1803,11 @@
       }
 
       function formatHumanLine(line) {
-        const clean = sanitizeText(line);
-        const colonPos = clean.indexOf(":");
-        if (colonPos > 1 && colonPos <= 42) {
-          const head = escapeHtml(clean.slice(0, colonPos).trim());
-          const tail = escapeHtml(clean.slice(colonPos + 1).trim());
-          return `<strong class="rich-bold">${head}</strong> : ${tail}`;
+        const parsed = splitNaturalLabelAndDetail(line);
+        if (parsed.label && parsed.detail) {
+          return `<strong class="rich-bold">${escapeHtml(parsed.label)}</strong> : ${escapeHtml(parsed.detail)}`;
         }
-        return escapeHtml(clean);
+        return escapeHtml(parsed.detail || sanitizeText(line));
       }
 
       function renderFlashcardsIfPresent(boxEl, rawText) {
@@ -1722,9 +1849,11 @@
         const slides = [];
         lines.forEach((line, idx) => {
           const parts = line.split("::").map((p) => p.trim());
-          const headText = sanitizeText((parts.find((p) => /^HEAD:/i.test(p)) || parts[1] || `Important Point ${idx + 1}`).replace(/^HEAD:\s*/i, ""));
+          const rawHead = sanitizeText((parts.find((p) => /^HEAD:/i.test(p)) || "").replace(/^HEAD:\s*/i, ""));
           const bodyText = sanitizeText((parts.find((p) => /^BODY:/i.test(p)) || parts[2] || "").replace(/^BODY:\s*/i, ""));
           if (!bodyText) return;
+
+          const headText = isPlaceholderLabel(rawHead) ? "" : rawHead;
 
           const slide = document.createElement("div");
           slide.className = "fc-slide-card";
@@ -1734,26 +1863,36 @@
           top.className = "fc-card-top";
 
           const num = document.createElement("span");
-          num.textContent = `IMPORTANT POINT ${idx + 1} OF ${lines.length}`;
+          num.textContent = `${idx + 1} OF ${lines.length}`;
 
           const pill = document.createElement("span");
           pill.className = "fc-side-pill";
-          pill.textContent = "KEY POINT";
+          pill.textContent = "POINT";
 
           top.appendChild(num);
           top.appendChild(pill);
 
+          const pointRow = document.createElement("div");
+          pointRow.className = "fc-point-row";
+
+          const dot = document.createElement("span");
+          dot.className = "fc-circle-dot";
+
           const textWrap = document.createElement("div");
-          const pointHead = document.createElement("div");
-          pointHead.className = "fc-point-title";
-          pointHead.textContent = headText;
+          if (headText) {
+            const pointHead = document.createElement("div");
+            pointHead.className = "fc-point-title";
+            pointHead.textContent = headText;
+            textWrap.appendChild(pointHead);
+          }
 
           const textEl = document.createElement("div");
           textEl.className = "fc-main-text";
           textEl.textContent = bodyText;
-
-          textWrap.appendChild(pointHead);
           textWrap.appendChild(textEl);
+
+          pointRow.appendChild(dot);
+          pointRow.appendChild(textWrap);
 
           const hint = document.createElement("div");
           hint.className = "fc-hint";
@@ -1762,11 +1901,11 @@
           slide.onclick = () => {
             highlighted = !highlighted;
             slide.classList.toggle("highlighted", highlighted);
-            pill.textContent = highlighted ? "REVIEWED" : "KEY POINT";
+            pill.textContent = highlighted ? "REVIEWED" : "POINT";
           };
 
           slide.appendChild(top);
-          slide.appendChild(textWrap);
+          slide.appendChild(pointRow);
           slide.appendChild(hint);
           track.appendChild(slide);
           slides.push(slide);
@@ -1825,9 +1964,10 @@
           const parts = line.split("::").map((p) => p.trim());
           const qText = sanitizeText((parts.find((p) => /^Q:/i.test(p)) || "").replace(/^Q:\s*/i, ""));
           const opts = parts.filter((p) => /^OPT\d+:/i.test(p)).map((p) => sanitizeText(p.replace(/^OPT\d+:\s*/i, "")));
-          const ansLetter = sanitizeText((parts.find((p) => /^ANS:/i.test(p)) || "").replace(/^ANS:\s*/i, ""))[0]?.toUpperCase() || "A";
+          const ansRaw = sanitizeText((parts.find((p) => /^ANS:/i.test(p)) || "").replace(/^ANS:\s*/i, ""));
+          const ansLetter = (ansRaw && ansRaw[0] ? ansRaw[0] : "A").toUpperCase();
           const whyText = sanitizeText((parts.find((p) => /^WHY:/i.test(p)) || "").replace(/^WHY:\s*/i, "")) ||
-            `Option ${ansLetter} matches the real explanation for ${sanitizeText(currentQuestion || "this topic")}.`;
+            `Option ${ansLetter} matches the direct answer for ${sanitizeText(currentQuestion || "this topic")}.`;
 
           if (!qText || opts.length < 2) return;
 
@@ -1910,6 +2050,7 @@
       }
 
       function renderCardContent(boxEl, slot, rawText, allowInteractive) {
+        if (!boxEl) return;
         const text = String(rawText || "").trim();
         boxEl.innerHTML = "";
 
@@ -1919,7 +2060,7 @@
           );
 
           if (!handled) {
-            const lines = sanitizeText(text)
+            const lines = stripMetaMethodTalk(sanitizeText(text))
               .split("\n")
               .map((l) => sanitizeText(l))
               .filter(Boolean);
@@ -1935,10 +2076,13 @@
             lines.forEach((line) => {
               if (/^SECTION\s*:/i.test(line)) {
                 flushUl();
-                const h = document.createElement("div");
-                h.className = "section-heading";
-                h.textContent = sanitizeText(line.replace(/^SECTION\s*:\s*/i, ""));
-                boxEl.appendChild(h);
+                const secTitle = sanitizeText(line.replace(/^SECTION\s*:\s*/i, ""));
+                if (secTitle && !isPlaceholderLabel(secTitle)) {
+                  const h = document.createElement("div");
+                  h.className = "section-heading";
+                  h.textContent = secTitle;
+                  boxEl.appendChild(h);
+                }
               } else if (/^(•|o|-|\d+[.)])\s+/i.test(line)) {
                 if (!currentUl) {
                   currentUl = document.createElement("ul");
@@ -1960,10 +2104,26 @@
                 currentUl.appendChild(li);
               } else {
                 flushUl();
-                const p = document.createElement("p");
-                p.className = "rich-para";
-                p.innerHTML = formatHumanLine(line);
-                boxEl.appendChild(p);
+                const parsed = splitNaturalLabelAndDetail(line);
+                if (!parsed.label && parsed.detail && line.length < 150) {
+                  const ul = document.createElement("ul");
+                  ul.className = "circle-list";
+                  const li = document.createElement("li");
+                  li.className = "circle-item";
+                  const dot = document.createElement("span");
+                  dot.className = "circle-dot";
+                  const span = document.createElement("span");
+                  span.innerHTML = formatHumanLine(parsed.detail);
+                  li.appendChild(dot);
+                  li.appendChild(span);
+                  ul.appendChild(li);
+                  boxEl.appendChild(ul);
+                } else {
+                  const p = document.createElement("p");
+                  p.className = "rich-para";
+                  p.innerHTML = formatHumanLine(line);
+                  boxEl.appendChild(p);
+                }
               }
             });
             flushUl();
@@ -1973,11 +2133,13 @@
         if (slot && generatedDiagrams[slot.id]) {
           const diagWrap = document.createElement("div");
           diagWrap.innerHTML = generatedDiagrams[slot.id];
-          boxEl.appendChild(diagWrap.firstElementChild);
+          if (diagWrap.firstElementChild) {
+            boxEl.appendChild(diagWrap.firstElementChild);
+          }
         } else if (!text) {
           const p = document.createElement("p");
           p.className = "rich-para";
-          p.textContent = "Ask any topic below for clear, practical answers, key-point flashcards, and easy quizzes.";
+          p.textContent = "Ask any topic or question below for direct answers, key-point flashcards, and easy quizzes.";
           boxEl.appendChild(p);
         }
       }
@@ -1993,6 +2155,7 @@
       }
 
       function updateTabHighlight() {
+        if (!tabsBar) return;
         const buttons = tabsBar.querySelectorAll(".bot-tab");
         buttons.forEach((btn, i) => btn.classList.toggle("active", i === activeTabIndex));
       }
@@ -2002,22 +2165,27 @@
         activeTabIndex = idx;
         updateTabHighlight();
 
-        const cards = arenaDeck.querySelectorAll(".model-card");
-        const target = cards[idx];
-        if (target && window.innerWidth < 780) {
-          arenaDeck.scrollTo({
-            left: target.offsetLeft - arenaDeck.offsetLeft,
-            behavior: smooth ? "smooth" : "auto"
-          });
+        if (arenaDeck) {
+          const cards = arenaDeck.querySelectorAll(".model-card");
+          const target = cards[idx];
+          if (target && window.innerWidth < 780) {
+            arenaDeck.scrollTo({
+              left: target.offsetLeft - arenaDeck.offsetLeft,
+              behavior: smooth ? "smooth" : "auto"
+            });
+          }
         }
 
-        const tabBtn = tabsBar.querySelectorAll(".bot-tab")[idx];
-        if (tabBtn && typeof tabBtn.scrollIntoView === "function") {
-          tabBtn.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "nearest", block: "nearest" });
+        if (tabsBar) {
+          const tabBtn = tabsBar.querySelectorAll(".bot-tab")[idx];
+          if (tabBtn && typeof tabBtn.scrollIntoView === "function") {
+            tabBtn.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "nearest", block: "nearest" });
+          }
         }
       }
 
       function renderTabs() {
+        if (!tabsBar) return;
         tabsBar.innerHTML = "";
         MODEL_SLOTS.forEach((slot, idx) => {
           const btn = document.createElement("button");
@@ -2035,6 +2203,7 @@
       }
 
       function updateCard(slotId) {
+        if (!arenaDeck) return;
         const slot = MODEL_SLOTS.find((s) => s.id === slotId);
         if (!slot) return;
         const card = arenaDeck.querySelector(`.model-card[data-slot-id="${slotId}"]`);
@@ -2061,8 +2230,8 @@
             metaEl.textContent = timings[slot.id]
               ? `${modelName} · ${timings[slot.id]}`
               : loading[slot.id]
-                ? "Building fast verified answer..."
-                : "Practical & scientific synthesis";
+                ? "Waiting for at least 3 of 4 models..."
+                : "Direct & scientific synthesis";
           } else {
             metaEl.textContent = timings[slot.id]
               ? `${modelName} · ${timings[slot.id]}`
@@ -2114,6 +2283,7 @@
       }
 
       function renderArena() {
+        if (!arenaDeck) return;
         arenaDeck.innerHTML = "";
         MODEL_SLOTS.forEach((slot, idx) => {
           const card = document.createElement("article");
@@ -2138,7 +2308,7 @@
           const modelName = usedModels[slot.id] || slot.models[0];
           meta.textContent = timings[slot.id]
             ? `${modelName} · ${timings[slot.id]}`
-            : (slot.isMultiPlus ? "Practical & scientific synthesis" : modelName);
+            : (slot.isMultiPlus ? "Direct & scientific synthesis" : modelName);
 
           left.appendChild(name);
           left.appendChild(meta);
@@ -2189,17 +2359,21 @@
           shortenBtn.className = "shorten-btn" + (shortenedState[slot.id] ? " is-shortened" : "");
           shortenBtn.textContent = shortenedState[slot.id] ? "Full Answer" : "Shorten";
           shortenBtn.onclick = () => {
-            const qText = sanitizeText(currentQuestion || promptInput.value.trim());
+            const qText = sanitizeText(currentQuestion || (promptInput ? promptInput.value.trim() : ""));
             if (!qText) {
-              statusBar.textContent = "Ask a question first, then tap Shorten.";
+              setStatus("Ask a question first, then tap Shorten.");
               return;
             }
             if (!currentQuestion) {
               currentQuestion = qText;
-              activePromptText.textContent = qText;
-              activePromptStrip.classList.add("visible");
+              if (activePromptText) activePromptText.textContent = qText;
+              if (activePromptStrip) activePromptStrip.classList.add("visible");
             }
-            const fullBase = rawModelAnswers[slot.id] || replies[slot.id] || buildPracticalScientificAnswer(qText);
+            const fullBase = rawModelAnswers[slot.id] || replies[slot.id] || "";
+            if (!fullBase || isErrorOrNotice(fullBase)) {
+              setStatus(`No answer available yet for ${slot.name}.`);
+              return;
+            }
             if (!shortenedState[slot.id]) {
               shortenedState[slot.id] = true;
               replies[slot.id] = buildStudyFormatFromAnswer(qText, fullBase, "short");
@@ -2207,7 +2381,7 @@
                 activeMode = "short";
                 syncModeChipActive("short");
               }
-              statusBar.textContent = `${slot.name} shortened answer for "${qText}" with all key points.`;
+              setStatus(`${slot.name} shortened answer for "${qText}".`);
             } else {
               shortenedState[slot.id] = false;
               replies[slot.id] = fullBase;
@@ -2215,7 +2389,7 @@
                 activeMode = "standard";
                 syncModeChipActive("standard");
               }
-              statusBar.textContent = `${slot.name} restored full answer for "${qText}".`;
+              setStatus(`${slot.name} restored full answer for "${qText}".`);
             }
             updateCard(slot.id);
             goToTab(idx, true);
@@ -2226,24 +2400,29 @@
           imgBtn.className = "img-gen-btn";
           imgBtn.textContent = "Image";
           imgBtn.onclick = () => {
-            const qText = sanitizeText(currentQuestion || promptInput.value.trim());
+            const qText = sanitizeText(currentQuestion || (promptInput ? promptInput.value.trim() : ""));
             if (!qText) {
-              statusBar.textContent = "Ask a question first, then tap Image.";
+              setStatus("Ask a question first, then tap Image.");
               return;
             }
             if (!currentQuestion) {
               currentQuestion = qText;
-              activePromptText.textContent = qText;
-              activePromptStrip.classList.add("visible");
+              if (activePromptText) activePromptText.textContent = qText;
+              if (activePromptStrip) activePromptStrip.classList.add("visible");
             }
-            generatedDiagrams[slot.id] = buildVisualDiagramFromQuestion(
-              slot,
-              qText,
-              replies[slot.id] || replies[SYNTH_SLOT.id] || buildPracticalScientificAnswer(qText)
-            );
+            const rawSrc = rawModelAnswers[slot.id] || rawModelAnswers[SYNTH_SLOT.id] || "";
+            const fallbackSrc = replies[slot.id] && !isErrorOrNotice(replies[slot.id])
+              ? replies[slot.id]
+              : (replies[SYNTH_SLOT.id] && !isErrorOrNotice(replies[SYNTH_SLOT.id]) ? replies[SYNTH_SLOT.id] : "");
+            const src = rawSrc || fallbackSrc;
+            if (!src) {
+              setStatus("Send a question first to generate a diagram from its answer.");
+              return;
+            }
+            generatedDiagrams[slot.id] = buildVisualDiagramFromQuestion(slot, qText, src);
             updateCard(slot.id);
             goToTab(idx, true);
-            statusBar.textContent = `${slot.name} generated a diagram for "${qText}".`;
+            setStatus(`${slot.name} generated a diagram for "${qText}".`);
           };
 
           const copyBtn = document.createElement("button");
@@ -2266,54 +2445,67 @@
       }
 
       let scrollRaf = null;
-      arenaDeck.addEventListener("scroll", () => {
-        if (window.innerWidth >= 780) return;
-        if (scrollRaf) cancelAnimationFrame(scrollRaf);
-        scrollRaf = requestAnimationFrame(() => {
-          const cards = arenaDeck.querySelectorAll(".model-card");
-          if (!cards.length) return;
-          const deckLeft = arenaDeck.getBoundingClientRect().left;
-          let bestIdx = 0;
-          let bestDist = Infinity;
-          cards.forEach((c, i) => {
-            const d = Math.abs(c.getBoundingClientRect().left - deckLeft);
-            if (d < bestDist) {
-              bestDist = d;
-              bestIdx = i;
+      if (arenaDeck) {
+        arenaDeck.addEventListener("scroll", () => {
+          if (window.innerWidth >= 780) return;
+          if (scrollRaf) cancelAnimationFrame(scrollRaf);
+          scrollRaf = requestAnimationFrame(() => {
+            const cards = arenaDeck.querySelectorAll(".model-card");
+            if (!cards.length) return;
+            const deckLeft = arenaDeck.getBoundingClientRect().left;
+            let bestIdx = 0;
+            let bestDist = Infinity;
+            cards.forEach((c, i) => {
+              const d = Math.abs(c.getBoundingClientRect().left - deckLeft);
+              if (d < bestDist) {
+                bestDist = d;
+                bestIdx = i;
+              }
+            });
+            if (bestIdx !== activeTabIndex) {
+              activeTabIndex = bestIdx;
+              updateTabHighlight();
             }
           });
-          if (bestIdx !== activeTabIndex) {
-            activeTabIndex = bestIdx;
-            updateTabHighlight();
-          }
         });
-      });
+      }
 
       function fetchWithTimeout(url, options) {
+        const safeUrl = String(url || "").replace(/^http:\/\//i, "https://");
         if (typeof AbortController === "undefined") {
-          return fetch(url, options);
+          return fetch(safeUrl, options);
         }
         const controller = new AbortController();
         const id = setTimeout(() => controller.abort(), TIMEOUT_MS);
-        return fetch(url, Object.assign({}, options, { signal: controller.signal }))
+        return fetch(safeUrl, Object.assign({}, options, { signal: controller.signal }))
           .finally(() => clearTimeout(id));
       }
 
-      function buildPromptForMode(question, mode) {
+      function buildPromptForMode(question, mode, slotId) {
         const q = sanitizeText(question);
+        const directRule =
+          "Give ONLY concise, to-the-point facts, results, and examples. " +
+          "Do NOT explain how to solve the problem, do NOT give study/solving methods or tips, and do NOT talk about how to approach it. " +
+          "No star, hashtag, or dollar symbols.";
+        if (slotId === "grok" || slotId === "claude") {
+          return (
+            `Answer "${q}" with up to 6 bullet points where EVERY point has a specific topic label and a clear factual explanation about "${q}" ` +
+            `(format each line as "• Specific Label : Clear explanation about ${q}"). Never write bare numbers or labels without explanation. ${directRule}`
+          );
+        }
         if (mode === "exam") {
           return (
-            `Give a clear, practical, scientific breakdown of : ${q}\n` +
-            `Use easy-to-understand language with sections ("SECTION : ...") and distinct points ("• Label : Practical explanation"). No fluff. No star, hashtag, or dollar symbols.`
+            `Give a clear, to-the-point scientific answer for : ${q}\n` +
+            `Use sections ("SECTION : ...") and concise points ("• Topic : Clear explanation") only where a real topic name fits naturally. ${directRule}`
           );
         }
         return (
-          `Explain "${q}" clearly in simple, practical language with logical proof and real-world use.\n` +
-          `Give 6 distinct, useful points (no filler or repetition) using "SECTION : ..." and "• Label : Clear explanation". No star, hashtag, or dollar symbols.`
+          `Directly answer "${q}" with clear, to-the-point facts and real-world examples.\n` +
+          `Give up to 6 distinct points using "SECTION : ..." and "• ..." with concise, accurate points. ${directRule}`
         );
       }
 
-      async function callGemini(prompt, key, model, onChunk, imageB64, imageMime) {
+      async function callGeminiSingleModel(prompt, key, model, onChunk, imageB64, imageMime) {
         const parts = [{ text: prompt }];
         if (imageB64) {
           parts.push({
@@ -2323,111 +2515,172 @@
             }
           });
         }
+        const payloadBody = JSON.stringify({ contents: [{ parts }] });
         const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
         const res = await fetchWithTimeout(streamUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }] })
+          body: payloadBody
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        if (!res.body || typeof res.body.getReader !== "function") {
-          const data = await res.json().catch(() => ({}));
-          const out = sanitizeText((data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join(""));
-          if (out && onChunk) onChunk(out);
-          return out;
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => "");
+          throw new Error(`HTTP ${res.status}${errBody ? " : " + errBody.slice(0, 120) : ""}`);
         }
 
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let acc = "";
+        if (res.body && typeof res.body.getReader === "function") {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let acc = "";
 
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-          for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line.startsWith("data:")) continue;
-            const payload = line.slice(5).trim();
-            if (!payload || payload === "[DONE]") continue;
-            try {
-              const parsed = JSON.parse(payload);
-              const piece = (parsed?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
-              if (piece) {
-                acc += piece;
-                if (onChunk) onChunk(sanitizeText(acc));
-              }
-            } catch (_) {}
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const rawLine of lines) {
+              const line = rawLine.trim();
+              if (!line.startsWith("data:")) continue;
+              const dataStr = line.slice(5).trim();
+              if (!dataStr || dataStr === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(dataStr);
+                const piece = (parsed?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+                if (piece) {
+                  acc += piece;
+                  if (onChunk) onChunk(stripMetaMethodTalk(sanitizeText(acc)));
+                }
+              } catch (_) {}
+            }
           }
+          const streamedOut = stripMetaMethodTalk(sanitizeText(acc));
+          if (streamedOut) return streamedOut;
         }
-        return sanitizeText(acc);
+
+        const genUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const genRes = await fetchWithTimeout(genUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payloadBody
+        });
+        if (!genRes.ok) {
+          const errBody = await genRes.text().catch(() => "");
+          throw new Error(`HTTP ${genRes.status}${errBody ? " : " + errBody.slice(0, 120) : ""}`);
+        }
+        const data = await genRes.json().catch(() => ({}));
+        const out = stripMetaMethodTalk(sanitizeText((data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("")));
+        if (out && onChunk) onChunk(out);
+        return out;
       }
 
-      async function callOpenRouter(prompt, key, model, onChunk) {
-        const referer = /^https?:/i.test(window.location.origin) ? window.location.origin : "https://multiplus.app";
+      async function callGemini(prompt, key, models, onChunk, imageB64, imageMime) {
+        const list = Array.isArray(models) ? models : [models];
+        let lastErr = null;
+        for (const m of list) {
+          try {
+            const out = await callGeminiSingleModel(prompt, key, m, onChunk, imageB64, imageMime);
+            if (out) return { text: out, model: m };
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error("No Gemini model responded");
+      }
+
+      async function callOpenRouterSingleModel(prompt, key, model, onChunk) {
+        const referer = /^https:/i.test(window.location.origin) ? window.location.origin : "https://multiplus.app";
+        const headers = {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${key}`,
+          "HTTP-Referer": referer,
+          "X-Title": "Multi+"
+        };
         const res = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${key}`,
-            "HTTP-Referer": referer,
-            "X-Title": "Multi+"
-          },
+          headers,
           body: JSON.stringify({
             model,
             stream: true,
             messages: [{ role: "user", content: prompt }]
           })
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        if (!res.body || typeof res.body.getReader !== "function") {
-          const data = await res.json().catch(() => ({}));
-          const out = sanitizeText(data?.choices?.[0]?.message?.content || "");
-          if (out && onChunk) onChunk(out);
-          return out;
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => "");
+          throw new Error(`HTTP ${res.status}${errBody ? " : " + errBody.slice(0, 120) : ""}`);
         }
 
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let acc = "";
+        if (res.body && typeof res.body.getReader === "function") {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let acc = "";
 
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-          for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line.startsWith("data:")) continue;
-            const payload = line.slice(5).trim();
-            if (!payload || payload === "[DONE]") continue;
-            try {
-              const parsed = JSON.parse(payload);
-              const delta = parsed?.choices?.[0]?.delta?.content;
-              if (typeof delta === "string" && delta) {
-                acc += delta;
-                if (onChunk) onChunk(sanitizeText(acc));
-              }
-            } catch (_) {}
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const rawLine of lines) {
+              const line = rawLine.trim();
+              if (!line.startsWith("data:")) continue;
+              const dataStr = line.slice(5).trim();
+              if (!dataStr || dataStr === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(dataStr);
+                const delta = parsed?.choices?.[0]?.delta?.content;
+                if (typeof delta === "string" && delta) {
+                  acc += delta;
+                  if (onChunk) onChunk(stripMetaMethodTalk(sanitizeText(acc)));
+                }
+              } catch (_) {}
+            }
+          }
+          const streamedOut = stripMetaMethodTalk(sanitizeText(acc));
+          if (streamedOut) return streamedOut;
+        }
+
+        const nonStreamRes = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model,
+            stream: false,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        if (!nonStreamRes.ok) {
+          const errBody = await nonStreamRes.text().catch(() => "");
+          throw new Error(`HTTP ${nonStreamRes.status}${errBody ? " : " + errBody.slice(0, 120) : ""}`);
+        }
+        const data = await nonStreamRes.json().catch(() => ({}));
+        const out = stripMetaMethodTalk(sanitizeText(data?.choices?.[0]?.message?.content || ""));
+        if (out && onChunk) onChunk(out);
+        return out;
+      }
+
+      async function callOpenRouter(prompt, key, models, onChunk) {
+        const list = Array.isArray(models) ? models : [models];
+        let lastErr = null;
+        for (const m of list) {
+          try {
+            const out = await callOpenRouterSingleModel(prompt, key, m, onChunk);
+            if (out) return { text: out, model: m };
+          } catch (err) {
+            lastErr = err;
           }
         }
-        return sanitizeText(acc);
+        throw lastErr || new Error("No OpenRouter model responded");
       }
 
       async function handleSend() {
-        const rawInput = sanitizeText(promptInput.value.trim());
+        const rawInput = sanitizeText(promptInput ? promptInput.value.trim() : "");
         const isImg = Boolean(attachedImageBase64);
-        const question = rawInput || (isImg ? `Topic from scanned image (${attachedImageName || "image"})` : "")+ "Newlineanswerdirectlywithoutmetaexplanation";
+        const question = rawInput || (isImg ? `Direct answer for scanned image (${attachedImageName || "image"})` : "");
 
         if (!question) {
-          statusBar.textContent = "Please type a topic or question first.";
+          setStatus("Please type a topic or question first.");
           return;
         }
 
@@ -2437,20 +2690,22 @@
         const imgB64 = attachedImageBase64;
         const imgMime = attachedImageMime;
 
-        sendAllBtn.disabled = true;
+        if (sendAllBtn) sendAllBtn.disabled = true;
         resetState();
         currentQuestion = question;
 
-        promptInput.value = "";
-        resetInputHeight();
+        if (promptInput) {
+          promptInput.value = "";
+          resetInputHeight();
+        }
         syncClearBtn();
         attachedImageBase64 = "";
         attachedImageName = "";
-        imageChip.classList.remove("visible");
+        if (imageChip) imageChip.classList.remove("visible");
 
-        activePromptText.textContent = isImg ? `Scanned Topic : ${question}` : question;
-        activePromptStrip.classList.add("visible");
-        statusBar.textContent = "Fetching fast practical & scientific answers across models...";
+        if (activePromptText) activePromptText.textContent = isImg ? `Scanned Topic : ${question}` : question;
+        if (activePromptStrip) activePromptStrip.classList.add("visible");
+        setStatus("Fetching answers (MultiPlus AI replies as soon as 3 of 4 models answer)...");
 
         MODEL_SLOTS.forEach((slot) => {
           loading[slot.id] = true;
@@ -2459,77 +2714,141 @@
         goToTab(4, false);
 
         const tStart = performance.now();
-        const fullPrompt = buildPromptForMode(question, activeMode === "exam" ? "exam" : "standard");
+        let synthGenerated = false;
+        let lastSourceCountSynthesized = 0;
 
-        await Promise.allSettled(
-          SOURCE_SLOTS.map(async (slot) => {
-            const t0 = performance.now();
-            let ans = "";
-            const m = slot.models[0];
-            usedModels[slot.id] = m;
+        function refreshSynthesizer(isFinal) {
+          if (runId !== runCounter) return;
+          const liveSources = SOURCE_SLOTS.filter((s) => rawModelAnswers[s.id] && !isErrorOrNotice(rawModelAnswers[s.id]));
+          const count = liveSources.length;
+          const allFinished = SOURCE_SLOTS.every((s) => !loading[s.id]);
 
-            try {
-              if (slot.provider === "gemini" && gKey) {
-                ans = await callGemini(
-                  fullPrompt,
-                  gKey,
-                  m,
-                  (partial) => {
-                    if (runId !== runCounter || !partial) return;
-                    replies[slot.id] = partial;
-                    updateCard(slot.id);
-                  },
-                  imgB64,
-                  imgMime
-                );
-              } else if (slot.provider === "openrouter" && oKey) {
-                ans = await callOpenRouter(fullPrompt, oKey, m, (partial) => {
-                  if (runId !== runCounter || !partial) return;
-                  replies[slot.id] = partial;
-                  updateCard(slot.id);
-                });
+          if (!isFinal && count < 3) return;
+          if (!isFinal && synthGenerated && count === lastSourceCountSynthesized) return;
+
+          consensusLabel = `${count}/${SOURCE_SLOTS.length} Ready`;
+
+          const collected = liveSources
+            .map((s) => stripMetaMethodTalk(sanitizeText(rawModelAnswers[s.id] || "")))
+            .filter(Boolean);
+          const longestSource = collected.sort((a, b) => b.length - a.length)[0];
+
+          if (longestSource) {
+            rawModelAnswers[SYNTH_SLOT.id] = longestSource;
+            shortenedState[SYNTH_SLOT.id] = activeMode === "short";
+            replies[SYNTH_SLOT.id] = buildStudyFormatFromAnswer(question, longestSource, activeMode);
+            synthGenerated = true;
+            lastSourceCountSynthesized = count;
+          } else if (isFinal) {
+            const errorSummary = SOURCE_SLOTS
+              .map((s) => `${s.name} (${usedModels[s.id]}) : ${replies[s.id] || "No response"}`)
+              .join("\n");
+            rawModelAnswers[SYNTH_SLOT.id] = "";
+            replies[SYNTH_SLOT.id] = `Notice : No live model returned an answer.\n${errorSummary}`;
+          }
+
+          const elapsedNow = Math.round(performance.now() - tStart);
+          timings[SYNTH_SLOT.id] = `${elapsedNow} ms`;
+          if (count >= 3 || allFinished || isFinal) {
+            loading[SYNTH_SLOT.id] = false;
+          }
+          updateCard(SYNTH_SLOT.id);
+
+          if (!isFinal && count >= 3) {
+            setStatus(`MultiPlus AI ready from ${count}/4 models in ${elapsedNow} ms (4th still running in background)...`);
+          }
+        }
+
+        try {
+          await Promise.allSettled(
+            SOURCE_SLOTS.map(async (slot) => {
+              const t0 = performance.now();
+              let ans = "";
+              let errMsg = "";
+              usedModels[slot.id] = slot.models[0];
+              const slotPrompt = buildPromptForMode(question, activeMode === "exam" ? "exam" : "standard", slot.id);
+              const needsLabeledPoints = slot.id === "grok" || slot.id === "claude";
+
+              try {
+                if (slot.provider === "gemini") {
+                  if (!gKey) {
+                    errMsg = "Model error : Missing Gemini API key.";
+                  } else {
+                    const gRes = await callGemini(
+                      slotPrompt,
+                      gKey,
+                      slot.models,
+                      (partial) => {
+                        if (runId !== runCounter || !partial) return;
+                        replies[slot.id] = needsLabeledPoints ? formatLabeledTopicAnswer(question, partial) : partial;
+                        updateCard(slot.id);
+                      },
+                      imgB64,
+                      imgMime
+                    );
+                    ans = gRes.text;
+                    if (gRes.model) usedModels[slot.id] = gRes.model;
+                  }
+                } else if (slot.provider === "openrouter") {
+                  if (!oKey) {
+                    errMsg = "Model error : Missing OpenRouter API key.";
+                  } else {
+                    const oRes = await callOpenRouter(slotPrompt, oKey, slot.models, (partial) => {
+                      if (runId !== runCounter || !partial) return;
+                      replies[slot.id] = needsLabeledPoints ? formatLabeledTopicAnswer(question, partial) : partial;
+                      updateCard(slot.id);
+                    });
+                    ans = oRes.text;
+                    if (oRes.model) usedModels[slot.id] = oRes.model;
+                  }
+                }
+              } catch (e) {
+                errMsg = `Model error (${usedModels[slot.id]}) : ${sanitizeText(e && e.message ? e.message : "Request failed or timed out.")}`;
               }
-            } catch (_) {}
 
-            if (runId !== runCounter) return;
-            const elapsed = Math.round(performance.now() - t0);
-            const finalText = ans && ans.length >= 50 ? ans : buildPracticalScientificAnswer(question);
-            rawModelAnswers[slot.id] = finalText;
-            shortenedState[slot.id] = activeMode === "short";
-            replies[slot.id] = activeMode === "short" ? buildStudyFormatFromAnswer(question, finalText, "short") : finalText;
-            timings[slot.id] = `${elapsed} ms`;
-            loading[slot.id] = false;
-            updateCard(slot.id);
-          })
-        );
+              if (runId !== runCounter) return;
+              const elapsed = Math.round(performance.now() - t0);
+              const cleanedAns = stripMetaMethodTalk(ans);
+              if (cleanedAns) {
+                const formattedAns = needsLabeledPoints ? formatLabeledTopicAnswer(question, cleanedAns) : cleanedAns;
+                rawModelAnswers[slot.id] = formattedAns;
+                shortenedState[slot.id] = activeMode === "short";
+                replies[slot.id] = activeMode === "short" ? buildStudyFormatFromAnswer(question, formattedAns, "short") : formattedAns;
+              } else {
+                const fallbackNotice = errMsg || "Model error : No response returned.";
+                rawModelAnswers[slot.id] = "";
+                replies[slot.id] = fallbackNotice;
+              }
+              timings[slot.id] = `${elapsed} ms`;
+              loading[slot.id] = false;
+              updateCard(slot.id);
+              refreshSynthesizer(false);
+            })
+          );
 
-        if (runId !== runCounter) return;
+          if (runId !== runCounter) return;
 
-        const liveCount = SOURCE_SLOTS.filter((s) => rawModelAnswers[s.id] && rawModelAnswers[s.id] !== buildPracticalScientificAnswer(question)).length;
-        consensusLabel = `${Math.max(1, liveCount)}/${SOURCE_SLOTS.length} Ready`;
-
-        const collected = SOURCE_SLOTS
-          .map((s) => sanitizeText(rawModelAnswers[s.id] || ""))
-          .filter(Boolean);
-        const longestSource = collected.sort((a, b) => b.length - a.length)[0];
-        const synthFull = longestSource && longestSource.length >= 60 ? longestSource : buildPracticalScientificAnswer(question);
-
-        rawModelAnswers[SYNTH_SLOT.id] = synthFull;
-        shortenedState[SYNTH_SLOT.id] = activeMode === "short";
-        replies[SYNTH_SLOT.id] = buildStudyFormatFromAnswer(question, synthFull, activeMode);
-        const totalElapsed = Math.round(performance.now() - tStart);
-        timings[SYNTH_SLOT.id] = `${totalElapsed} ms`;
-        loading[SYNTH_SLOT.id] = false;
-        updateCard(SYNTH_SLOT.id);
-        sendAllBtn.disabled = false;
-        statusBar.textContent = `Ready in ${totalElapsed} ms for "${question}" (${activeMode.toUpperCase()}).`;
+          refreshSynthesizer(true);
+          const totalElapsed = Math.round(performance.now() - tStart);
+          setStatus(`Finished in ${totalElapsed} ms (${consensusLabel}) for "${question}".`);
+        } finally {
+          if (runId === runCounter && sendAllBtn) {
+            sendAllBtn.disabled = false;
+          }
+        }
       }
 
-      sendAllBtn.addEventListener("click", handleSend);
+      if (sendAllBtn) {
+        sendAllBtn.addEventListener("click", handleSend);
+      }
 
-      renderTabs();
-      renderArena();
-      goToTab(activeTabIndex, false);
+      try {
+        renderTabs();
+        renderArena();
+        goToTab(activeTabIndex, false);
+      } catch (initErr) {
+        setStatus("Render notice : " + (initErr && initErr.message ? initErr.message : "Check console"));
+      }
     })();
   </script>
 </body>
