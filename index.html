@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Multi+ — Compare AI Models</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #eef2f9;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #7c3aed;
+      --accent-soft: #f3e8ff;
+      --accent-ink: #ffffff;
+      --ok: #15803d;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+
+      /* Answer card border colors */
+      --gemini-color: #2563eb;
+      --chatgpt-color: #16a34a;
+      --claude-color: #ea580c;
+      --grok-color: #0d9488;
+      --multiplus-color: #7c3aed;
+      --card-accent: var(--gemini-color);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      min-height: 100%;
+    }
+
+    .app-shell {
+      max-width: 580px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      padding-bottom: 196px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #ddd6fe;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .consensus-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .consensus-pill.ready {
+      background: #dcfce7;
+      color: var(--ok);
+      border-color: #bbf7d0;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      align-items: center;
+    }
+    .action-row::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn:active { opacity: 0.8; }
+    .pill-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .pill-btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .pill-btn.key-ready {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .status-line {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .model-tabs-wrap {
+      padding: 12px 16px 8px;
+    }
+
+    .model-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 1px 4px;
+      align-items: center;
+    }
+    .model-tabs::-webkit-scrollbar { display: none; }
+
+    /* Plain model selector tabs */
+    .model-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .model-tab.active {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: #94a3b8;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .dot.done { background: #16a34a; }
+    .dot.busy { background: #f59e0b; }
+    .dot.error { background: #dc2626; }
+
+    .carousel-area {
+      padding: 6px 16px 10px;
+      flex: 1;
+    }
+
+    /* Colored border outline on the answer card and answer box */
+    .response-card {
+      background: var(--surface);
+      border: 2px solid var(--card-accent);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .response-card[data-model="gemini"] { --card-accent: var(--gemini-color); }
+    .response-card[data-model="chatgpt"] { --card-accent: var(--chatgpt-color); }
+    .response-card[data-model="claude"] { --card-accent: var(--claude-color); }
+    .response-card[data-model="grok"] { --card-accent: var(--grok-color); }
+    .response-card[data-model="multiplus"] { --card-accent: var(--multiplus-color); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-model-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--card-accent);
+    }
+
+    .card-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .answer-box {
+      min-height: 260px;
+      max-height: 460px;
+      overflow-y: auto;
+      border: 1.5px solid var(--card-accent);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      padding: 14px;
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .empty-placeholder {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .error-text {
+      color: #b91c1c;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pick-best-btn {
+      flex: 1;
+      background: var(--surface);
+      color: var(--card-accent);
+      border: 1.5px solid var(--card-accent);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speak-btn,
+    .copy-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Positioned above bottom edge so Netlify badge/widget does not sit on Send */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 44px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px 10px;
+      z-index: 20;
+    }
+
+    .bottom-inner {
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 8px;
+    }
+    .mode-pills::-webkit-scrollbar { display: none; }
+
+    .mode-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 18px;
+      background: var(--surface);
+      padding: 8px 8px 8px 12px;
+    }
+
+    .composer-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .prompt-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.4;
+      max-height: 100px;
+      min-height: 36px;
+      color: var(--ink);
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 13px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* API Key Dialog Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--surface-soft);
+      color: var(--ink);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .key-dialog-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .key-dialog-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .key-dialog-label.gemini-lbl { color: var(--gemini-color); }
+    .key-dialog-label.or-lbl { color: var(--multiplus-color); }
+
+    .key-badge-state {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .key-badge-state.saved {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .modal-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn-save {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-clear {
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: #fef2f2;
+      color: #b91c1c;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-badge">M+</div>
+          <h1 class="brand-title">Multi+</h1>
+        </div>
+        <div id="consensusBadge" class="consensus-pill">Multi+: 0/4 models</div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="apiKeyBtn" class="pill-btn">API Key</button>
+        <button type="button" id="installBtn" class="pill-btn">Install</button>
+        <button type="button" id="retryBtn" class="pill-btn primary">Regenerate</button>
+        <button type="button" id="newPromptBtn" class="pill-btn">New Prompt</button>
+        <button type="button" id="shareBtn" class="pill-btn">Share</button>
+      </div>
+
+      <p id="statusLine" class="status-line">Tap API Key to add Gemini or OpenRouter key, then ask any question.</p>
+    </header>
+
+    <div class="model-tabs-wrap">
+      <div id="modelTabs" class="model-tabs" role="tablist"></div>
+    </div>
+
+    <main id="carouselArea" class="carousel-area">
+      <section id="responseCard" class="response-card" data-model="gemini" aria-live="polite">
+        <div class="card-top">
+          <span id="activeModelLabel" class="card-model-name">Gemini</span>
+          <span id="winsCounter" class="card-meta">Wins: 0</span>
+        </div>
+
+        <div id="answerBox" class="answer-box">
+          <div class="empty-placeholder">Ask any question below to stream live responses across Gemini, ChatGPT, Claude, Grok, and Multi+.</div>
+        </div>
+
+        <div class="card-actions">
+          <button type="button" id="pickBestBtn" class="pick-best-btn">Pick Best</button>
+          <button type="button" id="speakBtn" class="speak-btn">Listen</button>
+          <button type="button" id="copyBtn" class="copy-btn">Copy</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- API Key Dialog -->
+  <div id="apiKeyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="keyModalTitle" class="modal-title">API Keys</h2>
+        <button type="button" id="closeModalBtn" class="modal-close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="key-dialog-box">
+        <div class="key-dialog-label gemini-lbl">
+          <span>Gemini API Key</span>
+          <span id="geminiKeyBadge" class="key-badge-state">Not set</span>
+        </div>
+        <input
+          id="modalGeminiKeyInput"
+          class="modal-input"
+          type="password"
+          placeholder="Paste Gemini API key (AIza...)"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="key-dialog-box">
+        <div class="key-dialog-label or-lbl">
+          <span>OpenRouter API Key</span>
+          <span id="orKeyBadge" class="key-badge-state">Not set</span>
+        </div>
+        <input
+          id="modalOrKeyInput"
+          class="modal-input"
+          type="password"
+          placeholder="Paste OpenRouter API key (sk-or-...)"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="clearKeysBtn" class="btn-clear">Clear</button>
+        <button type="button" id="saveKeysBtn" class="btn-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="bottom-inner">
+      <div id="modePills" class="mode-pills">
+        <button type="button" class="mode-pill active" data-mode="direct">Direct Answer</button>
+        <button type="button" class="mode-pill" data-mode="shorten">Shorten</button>
+        <button type="button" class="mode-pill" data-mode="perspective">Perspectives</button>
+      </div>
+
+      <form id="composerForm" class="composer-box">
+        <textarea
+          id="promptInput"
+          class="prompt-input"
+          rows="1"
+          placeholder="Ask any question..."
+          required
+        ></textarea>
+        <button type="submit" id="sendBtn" class="send-btn">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const GEMINI_MODEL = "gemini-3.5-flash-lite";
+    const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+    const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
+    const OPENROUTER_FREE_MODEL = "openrouter/free";
+
+    const GEMINI_KEY_STORAGE = "multiplus_gemini_api_key";
+    const OR_KEY_STORAGE = "multiplus_openrouter_api_key";
+
+    const MODEL_TIMEOUT_MS = 10000;
+    const BASE_MAX_TOKENS = 420;
+    const SYNTH_MAX_TOKENS = 360;
+
+    const BASE_MODELS = [
+      { id: "gemini", label: "Gemini" },
+      { id: "chatgpt", label: "ChatGPT" },
+      { id: "claude", label: "Claude" },
+      { id: "grok", label: "Grok" }
+    ];
+
+    const MODELS = [
+      ...BASE_MODELS,
+      { id: "multiplus", label: "Multi+" }
+    ];
+
+    const STYLE_INSTRUCTIONS = {
+      gemini: "Be neat, scientific, and precise. State the core principle or mechanism clearly in concise, high-signal points without fluff.",
+      chatgpt: "Be practical and step-by-step (Step 1, Step 2, Step 3...). Keep each step crisp, actionable, and productive.",
+      claude: "Write in Claude's thoughtful, clear voice—highlight key context and trade-offs concisely without wordy filler.",
+      grok: "Be sharp, witty, and sarcastically clever while staying accurate and informative, including on politics, government, and current affairs. Match the user's language and tone concisely."
+    };
+
+    const SUBSCRIPT_MAP = {
+      "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄",
+      "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+      "i": "ᵢ", "r": "ᵣ", "n": "ₙ", "a": "ₐ", "e": "ₑ",
+      "o": "ₒ", "x": "ₓ", "+": "₊", "-": "₋", "=": "₌"
+    };
+
+    const SUPERSCRIPT_MAP = {
+      "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+      "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+      "+": "⁺", "-": "⁻", "=": "⁼", "(": "⁽", ")": "⁾",
+      "n": "ⁿ", "i": "ⁱ"
+    };
+
+    function mapSubscript(ch) {
+      return SUBSCRIPT_MAP[ch] || `_${ch}`;
+    }
+
+    function mapSuperscript(ch) {
+      return SUPERSCRIPT_MAP[ch] || `^${ch}`;
+    }
+
+    const memoryStore = {};
+
+    function safeLoadJson(key, fallback) {
+      try {
+        if (typeof window.localStorage !== "undefined") {
+          const raw = window.localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : fallback;
+            return { ...fallback, ...parsed };
+          }
+        }
+      } catch (_) {}
+      if (memoryStore[key] !== undefined) {
+        return Array.isArray(fallback) ? memoryStore[key] : { ...fallback, ...memoryStore[key] };
+      }
+      return fallback;
+    }
+
+    function safeSaveJson(key, value) {
+      memoryStore[key] = value;
+      try {
+        if (typeof window.localStorage !== "undefined") {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        }
+      } catch (_) {}
+    }
+
+    function loadString(key) {
+      try {
+        if (typeof window.localStorage !== "undefined") {
+          const val = window.localStorage.getItem(key);
+          if (val) return val;
+        }
+      } catch (_) {}
+      return memoryStore[key] || "";
+    }
+
+    function saveString(key, value) {
+      memoryStore[key] = value;
+      try {
+        if (typeof window.localStorage !== "undefined") {
+          if (value) window.localStorage.setItem(key, value);
+          else window.localStorage.removeItem(key);
+        }
+      } catch (_) {}
+    }
+
+    function getGeminiKey() {
+      return loadString(GEMINI_KEY_STORAGE).trim();
+    }
+
+    function getOpenRouterKey() {
+      return loadString(OR_KEY_STORAGE).trim();
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function createTimedSignal(runId, timeoutMs = MODEL_TIMEOUT_MS) {
+      const controller = new AbortController();
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
+
+      const checkRun = setInterval(() => {
+        if (runId !== state.runId) {
+          controller.abort();
+        }
+      }, 120);
+
+      return {
+        signal: controller.signal,
+        didTimeout: () => timedOut,
+        cleanup: () => {
+          clearTimeout(timer);
+          clearInterval(checkRun);
+        }
+      };
+    }
+
+    function looksLikeRefusal(text) {
+      const t = String(text || "").trim().toLowerCase();
+      if (!t || t.length < 12) return true;
+      return (
+        t.startsWith("i cannot ") ||
+        t.startsWith("i can't ") ||
+        t.startsWith("i'm sorry, i cannot") ||
+        t.startsWith("i'm sorry, i can't") ||
+        t.includes("cannot discuss political") ||
+        t.includes("cannot provide opinions on current affairs") ||
+        t.includes("as an ai, i don't have opinions on politics")
+      );
+    }
+
+    const state = {
+      activeTabIndex: 0,
+      activeMode: "direct",
+      currentPrompt: "",
+      runId: 0,
+      deferredInstallPrompt: null,
+      answers: { gemini: "", chatgpt: "", claude: "", grok: "", multiplus: "" },
+      errors: { gemini: "", chatgpt: "", claude: "", grok: "", multiplus: "" },
+      statuses: { gemini: "idle", chatgpt: "idle", claude: "idle", grok: "idle", multiplus: "idle" },
+      modeCache: {},
+      wins: safeLoadJson("multiplus_v22_wins", {
+        gemini: 0, chatgpt: 0, claude: 0, grok: 0, multiplus: 0
+      })
+    };
+
+    const apiKeyBtnEl = document.getElementById("apiKeyBtn");
+    const installBtnEl = document.getElementById("installBtn");
+    const apiKeyModalEl = document.getElementById("apiKeyModal");
+    const closeModalBtnEl = document.getElementById("closeModalBtn");
+    const modalGeminiKeyInputEl = document.getElementById("modalGeminiKeyInput");
+    const modalOrKeyInputEl = document.getElementById("modalOrKeyInput");
+    const geminiKeyBadgeEl = document.getElementById("geminiKeyBadge");
+    const orKeyBadgeEl = document.getElementById("orKeyBadge");
+    const saveKeysBtnEl = document.getElementById("saveKeysBtn");
+    const clearKeysBtnEl = document.getElementById("clearKeysBtn");
+
+    const modelTabsEl = document.getElementById("modelTabs");
+    const responseCardEl = document.getElementById("responseCard");
+    const activeModelLabelEl = document.getElementById("activeModelLabel");
+    const winsCounterEl = document.getElementById("winsCounter");
+    const answerBoxEl = document.getElementById("answerBox");
+    const statusLineEl = document.getElementById("statusLine");
+    const consensusBadgeEl = document.getElementById("consensusBadge");
+    const promptInputEl = document.getElementById("promptInput");
+    const sendBtnEl = document.getElementById("sendBtn");
+    const retryBtnEl = document.getElementById("retryBtn");
+    const composerFormEl = document.getElementById("composerForm");
+    const modePillsEl = document.getElementById("modePills");
+    const carouselAreaEl = document.getElementById("carouselArea");
+    const speakBtnEl = document.getElementById("speakBtn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      installBtnEl.textContent = "Install App";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      state.deferredInstallPrompt = null;
+      installBtnEl.textContent = "Installed ✓";
+      statusLineEl.textContent = "Multi+ has been installed on your device.";
+    });
+
+    installBtnEl.addEventListener("click", async () => {
+      if (state.deferredInstallPrompt && typeof state.deferredInstallPrompt.prompt === "function") {
+        try {
+          state.deferredInstallPrompt.prompt();
+          const choice = await state.deferredInstallPrompt.userChoice;
+          state.deferredInstallPrompt = null;
+          if (choice && choice.outcome === "accepted") {
+            installBtnEl.textContent = "Installed ✓";
+            statusLineEl.textContent = "Installing Multi+...";
+          } else {
+            statusLineEl.textContent = "Install dismissed. You can install anytime from browser menu.";
+          }
+          return;
+        } catch (_) {}
+      }
+      statusLineEl.textContent =
+        "To install Multi+, tap your browser menu (⋮) and choose 'Add to Home screen' or 'Install app'.";
+    });
+
+    function refreshKeyBadges() {
+      const gKey = getGeminiKey();
+      const oKey = getOpenRouterKey();
+
+      geminiKeyBadgeEl.textContent = gKey ? "Saved" : "Not set";
+      geminiKeyBadgeEl.classList.toggle("saved", Boolean(gKey));
+
+      orKeyBadgeEl.textContent = oKey ? "Saved" : "Not set";
+      orKeyBadgeEl.classList.toggle("saved", Boolean(oKey));
+
+      const anySaved = Boolean(gKey || oKey);
+      apiKeyBtnEl.classList.toggle("key-ready", anySaved);
+      apiKeyBtnEl.textContent = anySaved ? "API Key ✓" : "API Key";
+    }
+
+    function openKeyModal() {
+      modalGeminiKeyInputEl.value = getGeminiKey();
+      modalOrKeyInputEl.value = getOpenRouterKey();
+      refreshKeyBadges();
+      apiKeyModalEl.classList.add("open");
+      modalGeminiKeyInputEl.focus();
+    }
+
+    function closeKeyModal() {
+      apiKeyModalEl.classList.remove("open");
+    }
+
+    function stopSpeech() {
+      try {
+        if (typeof window.speechSynthesis !== "undefined" && window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+      speakBtnEl.textContent = "Listen";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function cleanDisplayText(raw) {
+      let s = String(raw || "")
+        .replace(/^\s*```[a-z]*\n?/i, "")
+        .replace(/\n?```\s*$/g, "");
+
+      s = s
+        .replace(/\$\$([\s\S]*?)\$\$/g, "$1")
+        .replace(/\$([^$\n]+)\$/g, "$1")
+        .replace(/\\theta/g, "θ")
+        .replace(/\\phi/g, "φ")
+        .replace(/\\alpha/g, "α")
+        .replace(/\\beta/g, "β")
+        .replace(/\\gamma/g, "γ")
+        .replace(/\\delta/g, "δ")
+        .replace(/\\lambda/g, "λ")
+        .replace(/\\pi/g, "π")
+        .replace(/\\omega/g, "ω")
+        .replace(/\\circ/g, "°")
+        .replace(/\\times/g, "×")
+        .replace(/\\cdot/g, "·")
+        .replace(/\\approx/g, "≈")
+        .replace(/\\neq/g, "≠")
+        .replace(/\\le/g, "≤")
+        .replace(/\\ge/g, "≥")
+        .replace(/\\rightarrow|\\to/g, "→")
+        .replace(/\\left|\\right/g, "")
+        .replace(/\{([^{}]+)\}/g, "$1");
+
+      s = s.replace(/_([0-9a-zA-Z=+-])/g, (_, ch) => mapSubscript(ch));
+      s = s.replace(/\^([0-9a-zA-Z=+-])/g, (_, ch) => mapSuperscript(ch));
+      s = s.replace(/°+/g, "°");
+
+      s = s
+        .split("\n")
+        .map((line) => {
+          const t = line.trim();
+          if (/^\|?[\s:=-]+(\|[\s:=-]+)+\|?$/.test(t)) return null;
+          if (t.startsWith("|") && t.endsWith("|")) {
+            const cells = t
+              .slice(1, -1)
+              .split("|")
+              .map((c) => c.trim())
+              .filter(Boolean);
+            return cells.length ? "• " + cells.join(" — ") : null;
+          }
+          return line
+            .replace(/^>\s?/, "")
+            .replace(/^#{1,6}\s+/, "")
+            .replace(/\*\*(.*?)\*\*/g, "$1")
+            .replace(/__(.*?)__/g, "$1")
+            .replace(/\*([^*\n]+)\*/g, "$1")
+            .replace(/`([^`]+)`/g, "$1");
+        })
+        .filter((line) => line !== null)
+        .join("\n");
+
+      return s
+        .replace(/\[\d+\]/g, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trimStart();
+    }
+
+    function extractGeminiChunkText(parsed) {
+      const parts = parsed?.candidates?.[0]?.content?.parts;
+      if (!Array.isArray(parts)) return "";
+      let out = "";
+      for (const p of parts) {
+        if (!p.thought && typeof p.text === "string") {
+          out += p.text;
+        }
+      }
+      return out;
+    }
+
+    function extractOpenRouterChunkText(parsed) {
+      if (parsed?.error) {
+        const errMsg = typeof parsed.error === "string"
+          ? parsed.error
+          : parsed.error.message || "OpenRouter stream error.";
+        throw new Error(errMsg);
+      }
+      const delta = parsed?.choices?.[0]?.delta;
+      if (typeof delta?.content === "string") return delta.content;
+      if (Array.isArray(delta?.content)) {
+        return delta.content.map((c) => (typeof c?.text === "string" ? c.text : "")).join("");
+      }
+      if (typeof parsed?.choices?.[0]?.message?.content === "string") {
+        return parsed.choices[0].message.content;
+      }
+      return "";
+    }
+
+    function renderModelTabs() {
+      modelTabsEl.innerHTML = "";
+      MODELS.forEach((m, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.model = m.id;
+        btn.className = "model-tab" + (idx === state.activeTabIndex ? " active" : "");
+        btn.setAttribute("role", "tab");
+
+        const st = state.statuses[m.id];
+        const dotClass =
+          st === "done" ? "done" :
+          st === "busy" ? "busy" :
+          st === "error" ? "error" : "";
+
+        btn.innerHTML = `<span class="dot ${dotClass}"></span><span>${escapeHtml(m.label)}</span>`;
+
+        btn.addEventListener("click", () => {
+          stopSpeech();
+          state.activeTabIndex = idx;
+          renderModelTabs();
+          renderCardContent();
+        });
+        modelTabsEl.appendChild(btn);
+        try {
+          if (idx === state.activeTabIndex && typeof btn.scrollIntoView === "function") {
+            btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+          }
+        } catch (_) {}
+      });
+    }
+
+    function getReadyBaseModels() {
+      return BASE_MODELS.filter(
+        (m) => state.statuses[m.id] === "done" && state.answers[m.id].trim().length > 0
+      );
+    }
+
+    function updateConsensusBadge() {
+      const baseReadyCount = getReadyBaseModels().length;
+      consensusBadgeEl.textContent = `Multi+: ${baseReadyCount}/4 models`;
+      consensusBadgeEl.classList.toggle("ready", baseReadyCount >= 3);
+    }
+
+    function splitSentences(text) {
+      return text
+        .replace(/\s+/g, " ")
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 14);
+    }
+
+    function formatShorten(text) {
+      const lines = text
+        .split(/\n+/)
+        .map((l) => l.replace(/^[-•*\d.)]+\s*/, "").trim())
+        .filter((l) => l.length > 10);
+      if (lines.length >= 2) return lines.slice(0, 4).map((l) => `- ${l}`).join("\n");
+      const sentences = splitSentences(text);
+      return sentences.length ? sentences.slice(0, 4).map((s) => `- ${s}`).join("\n") : text;
+    }
+
+    function transformMode(modelId, mode) {
+      const answer = state.answers[modelId];
+      if (!answer) return "";
+      if (mode === "direct" || mode === "perspective") return cleanDisplayText(answer);
+      const cacheKey = `${state.currentPrompt}::${modelId}::${mode}`;
+      if (state.modeCache[cacheKey] !== undefined) return state.modeCache[cacheKey];
+      const transformed = mode === "shorten"
+        ? formatShorten(cleanDisplayText(answer))
+        : cleanDisplayText(answer);
+      state.modeCache[cacheKey] = transformed;
+      return transformed;
+    }
+
+    function renderCardContent() {
+      const model = MODELS[state.activeTabIndex];
+      responseCardEl.setAttribute("data-model", model.id);
+      activeModelLabelEl.textContent = model.id === "multiplus" ? "Multi+" : model.label;
+      winsCounterEl.textContent = `Wins: ${state.wins[model.id] || 0}`;
+
+      const raw = state.answers[model.id];
+      const err = state.errors[model.id];
+      const st = state.statuses[model.id];
+
+      if (!state.currentPrompt) {
+        answerBoxEl.innerHTML = `<div class="empty-placeholder">Ask any question below to stream live responses across Gemini, ChatGPT, Claude, Grok, and Multi+.</div>`;
+        return;
+      }
+      if (st === "busy" && !raw) {
+        const waitingMsg = model.id === "multiplus"
+          ? "Synthesizing Multi+ answer from ready models..."
+          : `Streaming ${escapeHtml(model.label)} response...`;
+        answerBoxEl.innerHTML = `<div class="empty-placeholder">${waitingMsg}</div>`;
+        return;
+      }
+      if (st === "error") {
+        answerBoxEl.innerHTML = `<div class="error-text">${escapeHtml(err || "Failed to get a live response.")}</div>`;
+        return;
+      }
+      answerBoxEl.textContent = String(transformMode(model.id, state.activeMode) || cleanDisplayText(raw));
+    }
+
+    function buildPromptWithMode(prompt, style, mode) {
+      const styleNote = STYLE_INSTRUCTIONS[style] || STYLE_INSTRUCTIONS.gemini;
+      const modeNote =
+        mode === "shorten"
+          ? "Keep it short and high-impact."
+          : mode === "perspective"
+          ? "Briefly show main angles concisely."
+          : "Give a clear, direct, productive answer.";
+      const formatNote =
+        "Match the user's language and tone. Use clean plain text with normal symbols like °, θ, and • bullets (no $...$ LaTeX or |---| tables). Skip long intros/outros.";
+      return `${styleNote}\n${modeNote}\n${formatNote}\n\nQuestion: ${prompt}`;
+    }
+
+    async function readSseStream(res, extractDeltaFn, onChunk, runId) {
+      if (!res.body || typeof res.body.getReader !== "function") {
+        const jsonBody = await res.json();
+        const fullText = extractDeltaFn(jsonBody).trim();
+        if (!fullText) throw new Error("Empty response returned by provider.");
+        if (runId === state.runId) onChunk(fullText);
+        return cleanDisplayText(fullText);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let accumulated = "";
+
+      while (true) {
+        if (runId !== state.runId) {
+          try { await reader.cancel(); } catch (_) {}
+          return accumulated;
+        }
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) continue;
+          const jsonStr = trimmed.slice(5).trim();
+          if (!jsonStr || jsonStr === "[DONE]") continue;
+
+          const parsed = JSON.parse(jsonStr);
+          const delta = extractDeltaFn(parsed);
+          if (delta) {
+            accumulated += delta;
+            if (runId === state.runId) {
+              onChunk(accumulated);
+            }
+          }
+        }
+      }
+
+      if (buffer.trim().startsWith("data:")) {
+        const jsonStr = buffer.trim().slice(5).trim();
+        if (jsonStr && jsonStr !== "[DONE]") {
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = extractDeltaFn(parsed);
+            if (delta) {
+              accumulated += delta;
+              if (runId === state.runId) {
+                onChunk(accumulated);
+              }
+            }
+          } catch (_) {}
+        }
+      }
+
+      if (!accumulated.trim()) {
+        throw new Error("Empty response returned by provider.");
+      }
+
+      return cleanDisplayText(accumulated);
+    }
+
+    async function streamGemini(apiKey, finalPrompt, onChunk, runId, maxTokens = BASE_MAX_TOKENS) {
+      const timed = createTimedSignal(runId);
+      try {
+        const url = `${GEMINI_API_BASE}/${encodeURIComponent(GEMINI_MODEL)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          signal: timed.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: finalPrompt }] }],
+            generationConfig: {
+              temperature: 0.65,
+              maxOutputTokens: maxTokens
+            }
+          })
+        });
+
+        if (!res.ok) {
+          let errDetail = "";
+          try {
+            const errJson = await res.json();
+            errDetail = errJson?.error?.message || JSON.stringify(errJson);
+          } catch {
+            errDetail = await res.text().catch(() => "");
+          }
+          throw new Error(`Gemini HTTP ${res.status}: ${errDetail || "Request failed."}`);
+        }
+
+        return await readSseStream(res, extractGeminiChunkText, onChunk, runId);
+      } catch (err) {
+        if (timed.didTimeout()) {
+          throw new Error("Response timed out to keep speed fast.");
+        }
+        throw err;
+      } finally {
+        timed.cleanup();
+      }
+    }
+
+    async function streamOpenRouter(apiKey, finalPrompt, onChunk, runId, maxTokens = BASE_MAX_TOKENS) {
+      const timed = createTimedSignal(runId);
+      try {
+        const headers = {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`,
+          "X-OpenRouter-Title": "Multi+"
+        };
+        if (window.location && window.location.origin && window.location.origin.startsWith("http")) {
+          headers["HTTP-Referer"] = window.location.origin;
+        }
+
+        const res = await fetch(OPENROUTER_API_URL, {
+          method: "POST",
+          signal: timed.signal,
+          headers,
+          body: JSON.stringify({
+            model: OPENROUTER_FREE_MODEL,
+            stream: true,
+            temperature: 0.65,
+            max_tokens: maxTokens,
+            messages: [{ role: "user", content: finalPrompt }]
+          })
+        });
+
+        if (!res.ok) {
+          let errDetail = "";
+          try {
+            const errJson = await res.json();
+            errDetail = errJson?.error?.message || errJson?.message || JSON.stringify(errJson);
+          } catch {
+            errDetail = await res.text().catch(() => "");
+          }
+          throw new Error(`OpenRouter HTTP ${res.status}: ${errDetail || "Request failed."}`);
+        }
+
+        return await readSseStream(res, extractOpenRouterChunkText, onChunk, runId);
+      } catch (err) {
+        if (timed.didTimeout()) {
+          throw new Error("Response timed out to keep speed fast.");
+        }
+        throw err;
+      } finally {
+        timed.cleanup();
+      }
+    }
+
+    async function streamWithAvailableProvider(finalPrompt, onChunk, runId, preferGeminiFirst = true, maxTokens = BASE_MAX_TOKENS) {
+      const geminiKey = getGeminiKey();
+      const orKey = getOpenRouterKey();
+
+      if (!geminiKey && !orKey) {
+        throw new Error("No API key saved. Tap API Key and add a Gemini or OpenRouter key.");
+      }
+
+      const order = preferGeminiFirst
+        ? [
+            geminiKey ? () => streamGemini(geminiKey, finalPrompt, onChunk, runId, maxTokens) : null,
+            orKey ? () => streamOpenRouter(orKey, finalPrompt, onChunk, runId, maxTokens) : null
+          ]
+        : [
+            orKey ? () => streamOpenRouter(orKey, finalPrompt, onChunk, runId, maxTokens) : null,
+            geminiKey ? () => streamGemini(geminiKey, finalPrompt, onChunk, runId, maxTokens) : null
+          ];
+
+      let lastErr = null;
+      for (const fn of order) {
+        if (!fn) continue;
+        try {
+          const result = await fn();
+          if (result && result.trim() && !looksLikeRefusal(result)) {
+            return result;
+          }
+          if (result && result.trim()) {
+            return result;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Failed to get a live response.");
+    }
+
+    async function streamBaseModel(prompt, modelId, mode, onChunk, runId) {
+      const geminiKey = getGeminiKey();
+      const orKey = getOpenRouterKey();
+      const finalPrompt = buildPromptWithMode(prompt, modelId, mode);
+
+      if (!geminiKey && !orKey) {
+        throw new Error("No API key saved. Tap API Key and add a Gemini or OpenRouter key.");
+      }
+
+      if (modelId === "grok") {
+        if (orKey) {
+          try {
+            const orText = await streamOpenRouter(orKey, finalPrompt, onChunk, runId, BASE_MAX_TOKENS);
+            if (!looksLikeRefusal(orText)) return orText;
+            if (geminiKey) {
+              return await streamGemini(geminiKey, finalPrompt, onChunk, runId, BASE_MAX_TOKENS);
+            }
+            return orText;
+          } catch (orErr) {
+            if (geminiKey) {
+              return await streamGemini(geminiKey, finalPrompt, onChunk, runId, BASE_MAX_TOKENS);
+            }
+            throw orErr;
+          }
+        }
+        return await streamGemini(geminiKey, finalPrompt, onChunk, runId, BASE_MAX_TOKENS);
+      }
+
+      if (modelId === "gemini") {
+        return await streamWithAvailableProvider(finalPrompt, onChunk, runId, true, BASE_MAX_TOKENS);
+      }
+
+      return await streamWithAvailableProvider(finalPrompt, onChunk, runId, false, BASE_MAX_TOKENS);
+    }
+
+    async function runPrompt(promptText) {
+      const cleanPrompt = promptText.trim();
+      if (!cleanPrompt) return;
+
+      stopSpeech();
+      const startedAt = performance.now();
+
+      const thisRunId = state.runId + 1;
+      state.runId = thisRunId;
+      state.currentPrompt = cleanPrompt;
+      state.modeCache = {};
+
+      MODELS.forEach((m) => {
+        state.answers[m.id] = "";
+        state.errors[m.id] = "";
+        state.statuses[m.id] = "busy";
+      });
+
+      sendBtnEl.disabled = true;
+      retryBtnEl.disabled = true;
+      statusLineEl.textContent = `Streaming fast responses for "${cleanPrompt}"...`;
+      renderModelTabs();
+      updateConsensusBadge();
+      renderCardContent();
+
+      let multiplusStarted = false;
+      let multiplusPromise = null;
+
+      async function runMultiplusSynthesis() {
+        if (thisRunId !== state.runId) return;
+        const readyModels = getReadyBaseModels();
+        if (readyModels.length < 3) return;
+
+        state.statuses.multiplus = "busy";
+        state.errors.multiplus = "";
+        renderModelTabs();
+        if (MODELS[state.activeTabIndex].id === "multiplus") {
+          renderCardContent();
+        }
+
+        const collected = readyModels
+          .map((m) => `[${m.label}]: ${state.answers[m.id].trim().slice(0, 420)}`)
+          .join("\n\n");
+
+        const synthPrompt =
+          `Synthesize these ${readyModels.length}/4 model answers into one concise, high-value unified answer matching the user's language and tone. Use clean plain text with °, θ, and • bullets (no $...$ LaTeX or |---| tables).\n\n` +
+          `Question: ${cleanPrompt}\n\nAnswers:\n${collected}`;
+
+        try {
+          const mpFinal = await streamWithAvailableProvider(
+            synthPrompt,
+            (partialText) => {
+              if (thisRunId !== state.runId) return;
+              state.answers.multiplus = partialText;
+              if (MODELS[state.activeTabIndex].id === "multiplus") {
+                renderCardContent();
+              }
+            },
+            thisRunId,
+            true,
+            SYNTH_MAX_TOKENS
+          );
+          if (thisRunId !== state.runId) return;
+          state.answers.multiplus = mpFinal;
+          state.statuses.multiplus = "done";
+        } catch (err) {
+          if (thisRunId !== state.runId) return;
+          state.errors.multiplus = err.message || "Error generating Multi+ unified synthesis.";
+          state.statuses.multiplus = "error";
+        }
+
+        if (thisRunId === state.runId) {
+          renderModelTabs();
+          updateConsensusBadge();
+          if (MODELS[state.activeTabIndex].id === "multiplus") {
+            renderCardContent();
+          }
+        }
+      }
+
+      function maybeStartMultiplus() {
+        if (multiplusStarted || thisRunId !== state.runId) return;
+        if (getReadyBaseModels().length >= 3) {
+          multiplusStarted = true;
+          multiplusPromise = runMultiplusSynthesis();
+        }
+      }
+
+      const baseTasks = BASE_MODELS.map(async (m, index) => {
+        if (index > 0) {
+          await sleep(index * 50);
+        }
+        if (thisRunId !== state.runId) return;
+
+        try {
+          const finalText = await streamBaseModel(
+            cleanPrompt,
+            m.id,
+            state.activeMode,
+            (partialText) => {
+              if (thisRunId !== state.runId) return;
+              state.answers[m.id] = partialText;
+              if (MODELS[state.activeTabIndex].id === m.id) {
+                renderCardContent();
+              }
+            },
+            thisRunId
+          );
+          if (thisRunId !== state.runId) return;
+          state.answers[m.id] = finalText;
+          state.statuses[m.id] = "done";
+        } catch (err) {
+          if (thisRunId !== state.runId) return;
+          state.errors[m.id] = err.message || "Error streaming live response.";
+          state.statuses[m.id] = "error";
+        }
+
+        renderModelTabs();
+        updateConsensusBadge();
+        if (MODELS[state.activeTabIndex].id === m.id) {
+          renderCardContent();
+        }
+        maybeStartMultiplus();
+      });
+
+      await Promise.allSettled(baseTasks);
+      if (thisRunId !== state.runId) return;
+
+      const readyModels = getReadyBaseModels();
+      if (!multiplusStarted) {
+        if (readyModels.length >= 3) {
+          multiplusStarted = true;
+          await runMultiplusSynthesis();
+        } else {
+          state.errors.multiplus =
+            readyModels.length === 0 && !getGeminiKey() && !getOpenRouterKey()
+              ? "No API key saved. Tap API Key and add a Gemini or OpenRouter key."
+              : `Multi+ needs at least 3 of 4 models to answer (only ${readyModels.length}/4 succeeded).`;
+          state.statuses.multiplus = "error";
+        }
+      } else if (multiplusPromise) {
+        await multiplusPromise;
+      }
+
+      if (thisRunId !== state.runId) return;
+      renderModelTabs();
+      updateConsensusBadge();
+      if (MODELS[state.activeTabIndex].id === "multiplus") {
+        renderCardContent();
+      }
+
+      sendBtnEl.disabled = false;
+      retryBtnEl.disabled = false;
+
+      const elapsedSec = ((performance.now() - startedAt) / 1000).toFixed(1);
+      const readyCount = getReadyBaseModels().length;
+      const failedCount = MODELS.filter((m) => state.statuses[m.id] === "error").length;
+      statusLineEl.textContent =
+        failedCount === 0
+          ? `Ready in ${elapsedSec}s (${readyCount}/4 synthesized).`
+          : `Done in ${elapsedSec}s with ${failedCount} error(s) (${readyCount}/4 ready).`;
+    }
+
+    async function copyTextReliable(text) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    apiKeyBtnEl.addEventListener("click", openKeyModal);
+    closeModalBtnEl.addEventListener("click", closeKeyModal);
+    apiKeyModalEl.addEventListener("click", (e) => {
+      if (e.target === apiKeyModalEl) closeKeyModal();
+    });
+
+    saveKeysBtnEl.addEventListener("click", () => {
+      const gKey = modalGeminiKeyInputEl.value.trim();
+      const oKey = modalOrKeyInputEl.value.trim();
+      saveString(GEMINI_KEY_STORAGE, gKey);
+      saveString(OR_KEY_STORAGE, oKey);
+      refreshKeyBadges();
+      closeKeyModal();
+      statusLineEl.textContent =
+        gKey || oKey
+          ? "Saved API key(s) in browser. Ask any question to test."
+          : "No API key entered.";
+    });
+
+    clearKeysBtnEl.addEventListener("click", () => {
+      modalGeminiKeyInputEl.value = "";
+      modalOrKeyInputEl.value = "";
+      saveString(GEMINI_KEY_STORAGE, "");
+      saveString(OR_KEY_STORAGE, "");
+      refreshKeyBadges();
+      statusLineEl.textContent = "Cleared saved API keys.";
+    });
+
+    let touchStartX = 0;
+    carouselAreaEl.addEventListener("touchstart", (e) => {
+      if (e.changedTouches && e.changedTouches[0]) {
+        touchStartX = e.changedTouches[0].screenX;
+      }
+    });
+
+    carouselAreaEl.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) < 48) return;
+      stopSpeech();
+      if (dx < 0 && state.activeTabIndex < MODELS.length - 1) state.activeTabIndex += 1;
+      else if (dx > 0 && state.activeTabIndex > 0) state.activeTabIndex -= 1;
+      renderModelTabs();
+      renderCardContent();
+    });
+
+    modePillsEl.querySelectorAll(".mode-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopSpeech();
+        modePillsEl.querySelectorAll(".mode-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeMode = btn.dataset.mode;
+        renderCardContent();
+      });
+    });
+
+    composerFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = promptInputEl.value;
+      if (!val.trim()) return;
+      promptInputEl.value = "";
+      promptInputEl.style.height = "auto";
+      runPrompt(val);
+    });
+
+    promptInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        if (typeof composerFormEl.requestSubmit === "function") {
+          composerFormEl.requestSubmit();
+        } else {
+          const val = promptInputEl.value;
+          if (val.trim()) {
+            promptInputEl.value = "";
+            promptInputEl.style.height = "auto";
+            runPrompt(val);
+          }
+        }
+      }
+    });
+
+    promptInputEl.addEventListener("input", () => {
+      promptInputEl.style.height = "auto";
+      promptInputEl.style.height = Math.min(promptInputEl.scrollHeight, 100) + "px";
+    });
+
+    document.getElementById("pickBestBtn").addEventListener("click", () => {
+      const m = MODELS[state.activeTabIndex];
+      state.wins[m.id] = (state.wins[m.id] || 0) + 1;
+      safeSaveJson("multiplus_v22_wins", state.wins);
+      winsCounterEl.textContent = `Wins: ${state.wins[m.id]}`;
+      statusLineEl.textContent = `Marked ${m.label} as best answer (Wins: ${state.wins[m.id]}).`;
+    });
+
+    speakBtnEl.addEventListener("click", () => {
+      try {
+        const synth = typeof window.speechSynthesis !== "undefined" ? window.speechSynthesis : null;
+        if (!synth || typeof SpeechSynthesisUtterance === "undefined") {
+          statusLineEl.textContent = "Read-aloud is not available in this preview.";
+          return;
+        }
+        if (synth.speaking) {
+          stopSpeech();
+          return;
+        }
+        const text = (answerBoxEl.innerText || answerBoxEl.textContent || "").trim();
+        if (!text) return;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.onend = () => { speakBtnEl.textContent = "Listen"; };
+        utter.onerror = () => { speakBtnEl.textContent = "Listen"; };
+        speakBtnEl.textContent = "Stop";
+        synth.speak(utter);
+      } catch (_) {
+        speakBtnEl.textContent = "Listen";
+        statusLineEl.textContent = "Read-aloud is not available in this preview.";
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = (answerBoxEl.innerText || answerBoxEl.textContent || "").trim();
+      if (!text) return;
+      const copied = await copyTextReliable(text);
+      statusLineEl.textContent = copied ? "Copied answer to clipboard." : "Select text to copy.";
+    });
+
+    retryBtnEl.addEventListener("click", () => {
+      const targetPrompt = state.currentPrompt || promptInputEl.value.trim();
+      if (!targetPrompt) {
+        statusLineEl.textContent = "Type a question first, then tap Send or Regenerate.";
+        return;
+      }
+      runPrompt(targetPrompt);
+    });
+
+    document.getElementById("newPromptBtn").addEventListener("click", () => {
+      stopSpeech();
+      state.runId += 1;
+      sendBtnEl.disabled = false;
+      retryBtnEl.disabled = false;
+      state.currentPrompt = "";
+      state.modeCache = {};
+      MODELS.forEach((m) => {
+        state.answers[m.id] = "";
+        state.errors[m.id] = "";
+        state.statuses[m.id] = "idle";
+      });
+      state.activeTabIndex = 0;
+      promptInputEl.value = "";
+      promptInputEl.style.height = "auto";
+      renderModelTabs();
+      updateConsensusBadge();
+      renderCardContent();
+      statusLineEl.textContent = "Cleared. Ready for a new prompt.";
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const textBody = (answerBoxEl.innerText || answerBoxEl.textContent || "").trim();
+      const payload = {
+        title: "Multi+",
+        text: state.currentPrompt
+          ? `Prompt: ${state.currentPrompt}\n\n${textBody.slice(0, 500)}`
+          : "Multi+ AI Comparison"
+      };
+      try {
+        if (typeof navigator.share === "function") {
+          await navigator.share(payload);
+          return;
+        }
+      } catch (_) {}
+      statusLineEl.textContent = "Share sheet is not available in this preview.";
+    });
+
+    refreshKeyBadges();
+    renderModelTabs();
+    updateConsensusBadge();
+    renderCardContent();
+  </script>
+</body>
+</html>
