@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Multi+" />
   <title>Multi+ — Compare AI Models</title>
   <style>
     :root {
@@ -643,6 +647,65 @@
   </div>
 
   <script>
+    (function setupPwaInstallability() {
+      try {
+        const iconSvg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
+          '<rect width="192" height="192" rx="44" fill="#f3e8ff"/>' +
+          '<text x="96" y="116" text-anchor="middle" font-family="Arial, sans-serif" font-size="76" font-weight="800" fill="#7c3aed">M+</text>' +
+          '</svg>';
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+        const manifestData = {
+          name: "Multi+ — Compare AI Models",
+          short_name: "Multi+",
+          start_url: "./",
+          scope: "./",
+          display: "standalone",
+          background_color: "#f4f6fb",
+          theme_color: "#7c3aed",
+          icons: [
+            {
+              src: iconUrl,
+              sizes: "192x192 512x512",
+              type: "image/svg+xml",
+              purpose: "any"
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], {
+          type: "application/manifest+json"
+        });
+        const manifestHref = URL.createObjectURL(manifestBlob);
+
+        let manifestLink = document.querySelector('link[rel="manifest"]');
+        if (!manifestLink) {
+          manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          document.head.appendChild(manifestLink);
+        }
+        manifestLink.href = manifestHref;
+
+        if (
+          typeof navigator !== "undefined" &&
+          navigator.serviceWorker &&
+          typeof navigator.serviceWorker.register === "function" &&
+          window.location &&
+          (window.location.protocol === "https:" || window.location.hostname === "localhost")
+        ) {
+          window.addEventListener("load", () => {
+            try {
+              const swCode = "self.addEventListener('fetch', () => {});";
+              const swBlob = new Blob([swCode], { type: "application/javascript" });
+              const swUrl = URL.createObjectURL(swBlob);
+              navigator.serviceWorker.register(swUrl).catch(() => {});
+            } catch (_) {}
+          });
+        }
+      } catch (_) {}
+    })();
+
     const GEMINI_MODEL = "gemini-3.5-flash-lite";
     const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
     const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
